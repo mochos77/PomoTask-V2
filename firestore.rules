@@ -1,0 +1,1220 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==================== PRIMITIVES & IDENTITY HELPERS ====================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && ('email_verified' in request.auth.token) && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && ('email' in request.auth.token) && request.auth.token.email == 'admin@example.invalid';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isGroupMember(groupId) {
+      return isSignedIn() && exists(/databases/$(database)/documents/groups/$(groupId)/members/$(request.auth.uid));
+    }
+
+    function isGroupLeader(groupId) {
+      return isGroupMember(groupId) &&
+        get(/databases/$(database)/documents/groups/$(groupId)/members/$(request.auth.uid)).data.role == 'leader';
+    }
+
+    function isDirectChatParticipant(chatId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/directChats/$(chatId)) &&
+        request.auth.uid in get(/databases/$(database)/documents/directChats/$(chatId)).data.participants;
+    }
+
+    function areCompanions(uidA, uidB) {
+      return isValidId(uidA) && isValidId(uidB) && (
+        exists(/databases/$(database)/documents/connections/$(uidA + '_' + uidB)) ||
+        exists(/databases/$(database)/documents/connections/$(uidB + '_' + uidA))
+      );
+    }
+
+    function isSharedTaskParticipant(taskId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/sharedTasks/$(taskId)) &&
+        request.auth.uid in get(/databases/$(database)/documents/sharedTasks/$(taskId)).data.participantIds;
+    }
+
+    function isSharedTaskParticipantAfter(taskId) {
+      return isSignedIn() &&
+        existsAfter(/databases/$(database)/documents/sharedTasks/$(taskId)) &&
+        request.auth.uid in getAfter(/databases/$(database)/documents/sharedTasks/$(taskId)).data.participantIds;
+    }
+
+    function isUserCollaborator(ownerUid, collaboratorId) {
+      return isValidId(ownerUid) && isValidId(collaboratorId) &&
+        exists(/databases/$(database)/documents/users/$(ownerUid)/collaborators/$(collaboratorId));
+    }
+
+    function canAssignInGroup(groupId, targetUid) {
+      return isValidId(targetUid) && (
+        exists(/databases/$(database)/documents/groups/$(groupId)/members/$(targetUid)) ||
+        exists(/databases/$(database)/documents/userProfiles/$(targetUid)) ||
+        areCompanions(request.auth.uid, targetUid) ||
+        isUserCollaborator(request.auth.uid, targetUid) ||
+        isAdmin()
+      );
+    }
+
+    function isGroupTaskExternalParticipant(groupId, taskId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/groups/$(groupId)/tasks/$(taskId)) &&
+        ('participantIds' in get(/databases/$(database)/documents/groups/$(groupId)/tasks/$(taskId)).data) &&
+        request.auth.uid in get(/databases/$(database)/documents/groups/$(groupId)/tasks/$(taskId)).data.participantIds;
+    }
+
+    function isGroupTaskExternalParticipantAfter(groupId, taskId) {
+      return isSignedIn() &&
+        existsAfter(/databases/$(database)/documents/groups/$(groupId)/tasks/$(taskId)) &&
+        ('participantIds' in getAfter(/databases/$(database)/documents/groups/$(groupId)/tasks/$(taskId)).data) &&
+        request.auth.uid in getAfter(/databases/$(database)/documents/groups/$(groupId)/tasks/$(taskId)).data.participantIds;
+    }
+
+    // ==================== VALIDATION BLUEPRINTS ====================
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['uid', 'grantedBy', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'grantedBy', 'createdAt']) &&
+        isValidId(data.uid) &&
+        isValidId(data.grantedBy) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'photoUrl', 'appRole', 'isDiscoverable', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'photoUrl', 'appRole', 'isDiscoverable', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+        data.photoUrl is string && data.photoUrl.size() <= 35000 &&
+        data.appRole in ['admin', 'member'] &&
+        data.isDiscoverable is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateSettings(data) {
+      return data.keys().hasAll(['uid', 'email', 'pushEnabled', 'emailAlertsEnabled', 'workMinutes', 'shortBreakMinutes', 'longBreakMinutes', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'uid', 'email', 'pushEnabled', 'emailAlertsEnabled', 'workMinutes', 'shortBreakMinutes', 'longBreakMinutes',
+          'timeZone', 'autoTaskReminderEnabled', 'autoTaskReminderDaysBefore',
+          'autoBirthdayReminderEnabled', 'autoBirthdayDaysBefore', 'autoGmailReminderEnabled', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() <= 254 &&
+        data.pushEnabled is bool &&
+        data.emailAlertsEnabled is bool &&
+        data.workMinutes is number && data.workMinutes >= 1 && data.workMinutes <= 120 &&
+        data.shortBreakMinutes is number && data.shortBreakMinutes >= 1 && data.shortBreakMinutes <= 60 &&
+        data.longBreakMinutes is number && data.longBreakMinutes >= 1 && data.longBreakMinutes <= 90 &&
+        (!('timeZone' in data) || (data.timeZone is string && data.timeZone.size() >= 1 && data.timeZone.size() <= 80)) &&
+        (!('autoTaskReminderEnabled' in data) || data.autoTaskReminderEnabled is bool) &&
+        (!('autoTaskReminderDaysBefore' in data) || (data.autoTaskReminderDaysBefore is number && data.autoTaskReminderDaysBefore >= 0 && data.autoTaskReminderDaysBefore <= 14)) &&
+        (!('autoBirthdayReminderEnabled' in data) || data.autoBirthdayReminderEnabled is bool) &&
+        (!('autoBirthdayDaysBefore' in data) || (data.autoBirthdayDaysBefore is number && data.autoBirthdayDaysBefore >= 0 && data.autoBirthdayDaysBefore <= 30)) &&
+        (!('autoGmailReminderEnabled' in data) || data.autoGmailReminderEnabled is bool) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCollaborator(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'firstName', 'lastName', 'position',
+          'phone', 'email', 'birthDate', 'notes',
+          'autoRemindTasks', 'autoRemindBirthdays', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'firstName', 'lastName', 'position',
+          'phone', 'email', 'birthDate', 'notes',
+          'autoRemindTasks', 'autoRemindBirthdays', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.ownerId) &&
+        data.firstName is string && data.firstName.size() >= 1 && data.firstName.size() <= 80 &&
+        data.lastName is string && data.lastName.size() <= 80 &&
+        data.position is string && data.position.size() <= 100 &&
+        data.phone is string && data.phone.size() <= 40 &&
+        data.email is string && data.email.size() <= 254 &&
+        data.birthDate is string && data.birthDate.size() <= 10 &&
+        (data.birthDate == '' || data.birthDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')) &&
+        data.notes is string && data.notes.size() <= 1000 &&
+        data.autoRemindTasks is bool &&
+        data.autoRemindBirthdays is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGroupRef(data) {
+      return data.keys().hasAll(['userId', 'groupId', 'groupName', 'role', 'joinedAt']) &&
+        data.keys().hasOnly(['userId', 'groupId', 'groupName', 'role', 'joinedAt']) &&
+        isValidId(data.userId) &&
+        isValidId(data.groupId) &&
+        data.groupName is string && data.groupName.size() >= 1 && data.groupName.size() <= 120 &&
+        data.role in ['leader', 'member'] &&
+        data.joinedAt is timestamp;
+    }
+
+    function isValidWorkGroup(data) {
+      return data.keys().hasAll(['id', 'name', 'description', 'inviteCode', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'name', 'description', 'inviteCode', 'ownerId', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.description is string && data.description.size() <= 500 &&
+        data.inviteCode is string && data.inviteCode.size() >= 4 && data.inviteCode.size() <= 32 && data.inviteCode.matches('^[a-zA-Z0-9_\\-]+$') &&
+        isValidId(data.ownerId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGroupInvite(data) {
+      return data.keys().hasAll(['code', 'groupId', 'groupName', 'createdBy', 'createdAt']) &&
+        data.keys().hasOnly(['code', 'groupId', 'groupName', 'createdBy', 'createdAt']) &&
+        data.code is string && data.code.size() >= 4 && data.code.size() <= 32 && data.code.matches('^[a-zA-Z0-9_\\-]+$') &&
+        isValidId(data.groupId) &&
+        data.groupName is string && data.groupName.size() >= 1 && data.groupName.size() <= 120 &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidGroupMember(data) {
+      return data.keys().hasAll(['uid', 'groupId', 'displayName', 'photoUrl', 'role', 'inviteCode', 'joinedAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'groupId', 'displayName', 'photoUrl', 'role', 'inviteCode', 'joinedAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        isValidId(data.groupId) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+        data.photoUrl is string && data.photoUrl.size() <= 35000 &&
+        data.role in ['leader', 'member'] &&
+        data.inviteCode is string && data.inviteCode.size() <= 32 &&
+        data.joinedAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidRecurrence(rec) {
+      return rec is map &&
+        rec.keys().hasAll(['frequency', 'interval', 'customUnit', 'daysOfWeek', 'endDate']) &&
+        rec.keys().hasOnly(['frequency', 'interval', 'customUnit', 'daysOfWeek', 'endDate']) &&
+        rec.frequency in ['none', 'daily', 'weekly', 'monthly', 'yearly', 'custom'] &&
+        rec.interval is number && rec.interval >= 1 && rec.interval <= 365 &&
+        rec.customUnit in ['days', 'weeks', 'months', 'years'] &&
+        rec.daysOfWeek is list && rec.daysOfWeek.size() <= 7 &&
+        (rec.daysOfWeek.size() == 0 || (rec.daysOfWeek[0] is number && rec.daysOfWeek[0] >= 0 && rec.daysOfWeek[0] <= 6)) &&
+        rec.endDate is string && rec.endDate.size() <= 40;
+    }
+
+    function isValidTask(data) {
+      return data.keys().hasAll([
+          'title', 'description', 'quadrant', 'isUrgent', 'isImportant', 'status',
+          'scope', 'groupId', 'creatorId', 'creatorName', 'assigneeId', 'assigneeName',
+          'dueDate', 'estimatedPomodoros', 'completedPomodoros', 'subtasksCount',
+          'completedSubtasksCount', 'commentsCount', 'attachmentsCount', 'googleEventId',
+          'completedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'description', 'quadrant', 'isUrgent', 'isImportant', 'status',
+          'scope', 'groupId', 'creatorId', 'creatorName', 'assigneeId', 'assigneeName',
+          'dueDate', 'estimatedPomodoros', 'completedPomodoros', 'subtasksCount',
+          'completedSubtasksCount', 'commentsCount', 'attachmentsCount', 'googleEventId',
+          'completedAt', 'context', 'isProject', 'startDate', 'startTime', 'dependsOnTaskId', 'tagIds',
+          'participantIds', 'recurrence', 'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.description is string && data.description.size() <= 3000 &&
+        data.quadrant in ['do', 'schedule', 'delegate', 'eliminate'] &&
+        data.isUrgent is bool &&
+        data.isImportant is bool &&
+        data.status in ['pending', 'in_progress', 'in_review', 'completed', 'archived'] &&
+        data.scope in ['personal', 'group', 'shared'] &&
+        data.groupId is string && data.groupId.size() <= 128 &&
+        isValidId(data.creatorId) &&
+        data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 100 &&
+        isValidId(data.assigneeId) &&
+        data.assigneeName is string && data.assigneeName.size() >= 1 && data.assigneeName.size() <= 100 &&
+        data.dueDate is string && data.dueDate.size() <= 40 &&
+        data.estimatedPomodoros is number && data.estimatedPomodoros >= 1 && data.estimatedPomodoros <= 50 &&
+        data.completedPomodoros is number && data.completedPomodoros >= 0 && data.completedPomodoros <= 200 &&
+        data.subtasksCount is number && data.subtasksCount >= 0 && data.subtasksCount <= 100 &&
+        data.completedSubtasksCount is number && data.completedSubtasksCount >= 0 && data.completedSubtasksCount <= 100 &&
+        data.commentsCount is number && data.commentsCount >= 0 && data.commentsCount <= 500 &&
+        data.attachmentsCount is number && data.attachmentsCount >= 0 && data.attachmentsCount <= 100 &&
+        data.googleEventId is string && data.googleEventId.size() <= 200 &&
+        data.completedAt is string && data.completedAt.size() <= 40 &&
+        (!('context' in data) || (data.context is string && data.context.size() <= 40)) &&
+        (!('isProject' in data) || data.isProject is bool) &&
+        (!('startDate' in data) || (data.startDate is string && data.startDate.size() <= 40)) &&
+        (!('startTime' in data) || (data.startTime is string && data.startTime.size() <= 10 && (data.startTime == '' || data.startTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')))) &&
+        (!('dependsOnTaskId' in data) || (data.dependsOnTaskId is string && data.dependsOnTaskId.size() <= 128)) &&
+        (!('tagIds' in data) || (data.tagIds is list && data.tagIds.size() <= 8 && (data.tagIds.size() == 0 || (data.tagIds[0] is string && data.tagIds[0].size() >= 1 && data.tagIds[0].size() <= 128)))) &&
+        (!('participantIds' in data) || (data.participantIds is list && data.participantIds.size() <= 20 && (data.participantIds.size() == 0 || isValidId(data.participantIds[0])))) &&
+        (!('recurrence' in data) || isValidRecurrence(data.recurrence)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInboxItem(data) {
+      return data.keys().hasAll(['userId', 'text', 'notes', 'source', 'emailSender', 'createdAt']) &&
+        data.keys().hasOnly(['userId', 'text', 'notes', 'source', 'emailSender', 'createdAt']) &&
+        isValidId(data.userId) &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 1000 &&
+        data.notes is string && data.notes.size() <= 2000 &&
+        data.source in ['manual', 'gmail'] &&
+        data.emailSender is string && data.emailSender.size() <= 200 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAutomationRule(data) {
+      return data.keys().hasAll([
+          'scope', 'ownerOrGroupId', 'name', 'triggerType', 'triggerValue',
+          'actionType', 'targetUserId', 'targetUserName', 'enabled', 'creatorId',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'scope', 'ownerOrGroupId', 'name', 'triggerType', 'triggerValue',
+          'actionType', 'targetUserId', 'targetUserName', 'enabled', 'creatorId',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.scope in ['personal', 'group'] &&
+        isValidId(data.ownerOrGroupId) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 140 &&
+        data.triggerType in ['status_changed', 'quadrant_changed'] &&
+        data.triggerValue is string && data.triggerValue.size() >= 1 && data.triggerValue.size() <= 40 &&
+        data.actionType in ['notify_user', 'notify_creator', 'notify_leaders', 'prompt_gmail'] &&
+        data.targetUserId is string && data.targetUserId.size() <= 128 &&
+        data.targetUserName is string && data.targetUserName.size() <= 100 &&
+        data.enabled is bool &&
+        isValidId(data.creatorId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTaskTag(data) {
+      return data.keys().hasAll(['scope', 'ownerOrGroupId', 'name', 'color', 'creatorId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['scope', 'ownerOrGroupId', 'name', 'color', 'creatorId', 'createdAt', 'updatedAt']) &&
+        data.scope in ['personal', 'group'] &&
+        isValidId(data.ownerOrGroupId) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 40 &&
+        data.color in ['rose', 'indigo', 'emerald', 'amber', 'sky', 'violet', 'teal', 'orange', 'pink', 'slate'] &&
+        isValidId(data.creatorId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGtdContext(data) {
+      return data.keys().hasAll(['scope', 'ownerOrGroupId', 'name', 'description', 'creatorId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['scope', 'ownerOrGroupId', 'name', 'description', 'creatorId', 'createdAt', 'updatedAt']) &&
+        data.scope in ['personal', 'group'] &&
+        isValidId(data.ownerOrGroupId) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 40 &&
+        data.description is string && data.description.size() <= 160 &&
+        isValidId(data.creatorId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidConnection(data) {
+      return data.keys().hasAll(['participants', 'participantAName', 'participantBName', 'createdBy', 'createdAt']) &&
+        data.keys().hasOnly(['participants', 'participantAName', 'participantBName', 'createdBy', 'createdAt']) &&
+        data.participants is list && data.participants.size() == 2 &&
+        isValidId(data.participants[0]) && isValidId(data.participants[1]) &&
+        data.participants[0] != data.participants[1] &&
+        data.participantAName is string && data.participantAName.size() >= 1 && data.participantAName.size() <= 100 &&
+        data.participantBName is string && data.participantBName.size() >= 1 && data.participantBName.size() <= 100 &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSubtask(data) {
+      return data.keys().hasAll(['taskId', 'title', 'completed', 'assigneeId', 'assigneeName', 'creatorId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['taskId', 'title', 'description', 'dueDate', 'completed', 'assigneeId', 'assigneeName', 'creatorId', 'createdAt', 'updatedAt']) &&
+        isValidId(data.taskId) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 1500)) &&
+        (!('dueDate' in data) || (data.dueDate is string && data.dueDate.size() <= 40)) &&
+        data.completed is bool &&
+        data.assigneeId is string && data.assigneeId.size() <= 128 &&
+        data.assigneeName is string && data.assigneeName.size() <= 100 &&
+        isValidId(data.creatorId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidComment(data) {
+      return data.keys().hasAll(['taskId', 'authorId', 'authorName', 'text', 'createdAt']) &&
+        data.keys().hasOnly(['taskId', 'authorId', 'authorName', 'text', 'createdAt']) &&
+        isValidId(data.taskId) &&
+        isValidId(data.authorId) &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 100 &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 2000 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAttachment(data) {
+      return data.keys().hasAll(['taskId', 'name', 'mimeType', 'sizeBytes', 'url', 'kind', 'uploaderId', 'uploaderName', 'createdAt']) &&
+        data.keys().hasOnly(['taskId', 'name', 'mimeType', 'sizeBytes', 'url', 'kind', 'uploaderId', 'uploaderName', 'createdAt']) &&
+        isValidId(data.taskId) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 180 &&
+        data.mimeType is string && data.mimeType.size() <= 120 &&
+        data.sizeBytes is number && data.sizeBytes >= 0 && data.sizeBytes <= 300000 &&
+        data.url is string && data.url.size() >= 1 && data.url.size() <= 300000 &&
+        data.kind in ['link', 'file'] &&
+        isValidId(data.uploaderId) &&
+        data.uploaderName is string && data.uploaderName.size() >= 1 && data.uploaderName.size() <= 100 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidPomodoroSession(data) {
+      return data.keys().hasAll(['userId', 'taskId', 'taskTitle', 'quadrant', 'groupId', 'durationMinutes', 'mode', 'dateKey', 'completedAt']) &&
+        data.keys().hasOnly(['userId', 'taskId', 'taskTitle', 'quadrant', 'groupId', 'durationMinutes', 'mode', 'dateKey', 'completedAt']) &&
+        isValidId(data.userId) &&
+        data.taskId is string && data.taskId.size() <= 128 &&
+        data.taskTitle is string && data.taskTitle.size() <= 200 &&
+        data.quadrant in ['do', 'schedule', 'delegate', 'eliminate', 'none'] &&
+        data.groupId is string && data.groupId.size() <= 128 &&
+        data.durationMinutes is number && data.durationMinutes >= 1 && data.durationMinutes <= 180 &&
+        data.mode in ['work', 'short_break', 'long_break'] &&
+        data.dateKey is string && data.dateKey.size() == 10 && data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.completedAt is timestamp;
+    }
+
+    function isValidGroupMessage(data) {
+      return data.keys().hasAll(['groupId', 'senderId', 'senderName', 'senderPhotoUrl', 'text', 'createdAt']) &&
+        data.keys().hasOnly(['groupId', 'senderId', 'senderName', 'senderPhotoUrl', 'text', 'createdAt']) &&
+        isValidId(data.groupId) &&
+        isValidId(data.senderId) &&
+        data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 100 &&
+        data.senderPhotoUrl is string && data.senderPhotoUrl.size() <= 600 &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 2000 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidDirectChat(data) {
+      return data.keys().hasAll(['participants', 'participantAName', 'participantBName', 'lastMessage', 'updatedAt']) &&
+        data.keys().hasOnly(['participants', 'participantAName', 'participantBName', 'lastMessage', 'updatedAt']) &&
+        data.participants is list && data.participants.size() == 2 &&
+        isValidId(data.participants[0]) && isValidId(data.participants[1]) &&
+        data.participants[0] != data.participants[1] &&
+        data.participantAName is string && data.participantAName.size() >= 1 && data.participantAName.size() <= 100 &&
+        data.participantBName is string && data.participantBName.size() >= 1 && data.participantBName.size() <= 100 &&
+        data.lastMessage is string && data.lastMessage.size() <= 300 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDirectMessage(data) {
+      return data.keys().hasAll(['chatId', 'senderId', 'senderName', 'text', 'createdAt']) &&
+        data.keys().hasOnly(['chatId', 'senderId', 'senderName', 'text', 'createdAt']) &&
+        isValidId(data.chatId) &&
+        isValidId(data.senderId) &&
+        data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 100 &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 2000 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['recipientId', 'senderId', 'senderName', 'type', 'title', 'body', 'read', 'taskId', 'groupId', 'createdAt']) &&
+        data.keys().hasOnly(['recipientId', 'senderId', 'senderName', 'type', 'title', 'body', 'read', 'taskId', 'groupId', 'createdAt']) &&
+        isValidId(data.recipientId) &&
+        isValidId(data.senderId) &&
+        data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 100 &&
+        data.type in ['task_assigned', 'comment', 'role_changed', 'group_invite', 'pomodoro', 'message', 'companion_added', 'task_reminder', 'birthday_reminder'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.body is string && data.body.size() >= 1 && data.body.size() <= 500 &&
+        data.read is bool &&
+        data.taskId is string && data.taskId.size() <= 128 &&
+        data.groupId is string && data.groupId.size() <= 128 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidExternalTaskRef(data) {
+      return data.keys().hasAll(['userId', 'groupId', 'groupName', 'taskId', 'grantedBy', 'createdAt']) &&
+        data.keys().hasOnly(['userId', 'groupId', 'groupName', 'taskId', 'grantedBy', 'createdAt']) &&
+        isValidId(data.userId) &&
+        isValidId(data.groupId) &&
+        data.groupName is string && data.groupName.size() >= 1 && data.groupName.size() <= 120 &&
+        isValidId(data.taskId) &&
+        isValidId(data.grantedBy) &&
+        data.createdAt is timestamp;
+    }
+
+    // ==================== COLLECTION RULES ====================
+
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if isAdmin() && existing().uid is string;
+      allow create: if isAdmin() && isValidId(adminUid) && isValidAdminRecord(incoming()) &&
+        incoming().uid == adminUid &&
+        incoming().grantedBy == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(adminUid);
+    }
+
+    match /userProfiles/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || existing().isDiscoverable == true || isAdmin());
+      allow list: if isSignedIn() && (existing().isDiscoverable == true || existing().uid == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() && isValidId(userId) && isValidUserProfile(incoming()) &&
+        request.auth.uid == userId &&
+        incoming().uid == request.auth.uid &&
+        (incoming().appRole == 'member' || isAdmin()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(userId) && isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['appRole', 'displayName', 'photoUrl', 'isDiscoverable', 'updatedAt'])) ||
+          (isOwner(userId) && incoming().appRole == existing().appRole && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'isDiscoverable', 'updatedAt']))
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /users/{userId} {
+      allow read, write: if false;
+
+      match /private/{docId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
+        allow list: if false;
+        allow create: if isVerifiedUser() && isValidId(userId) && isValidId(docId) &&
+          isValidPrivateSettings(incoming()) &&
+          isOwner(userId) &&
+          incoming().uid == request.auth.uid &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser() && isValidId(userId) && isValidId(docId) &&
+          isValidPrivateSettings(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().updatedAt == request.time && (
+            isAdmin() ||
+            (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly([
+              'email', 'pushEnabled', 'emailAlertsEnabled', 'workMinutes', 'shortBreakMinutes', 'longBreakMinutes',
+              'timeZone', 'autoTaskReminderEnabled', 'autoTaskReminderDaysBefore',
+              'autoBirthdayReminderEnabled', 'autoBirthdayDaysBefore', 'autoGmailReminderEnabled', 'updatedAt'
+            ]))
+          );
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /collaborators/{collaboratorId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(collaboratorId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (isOwner(userId) || isAdmin()) && existing().ownerId == userId;
+        allow create: if isVerifiedUser() && isValidId(userId) && isValidId(collaboratorId) &&
+          isValidCollaborator(incoming()) &&
+          isOwner(userId) &&
+          incoming().ownerId == request.auth.uid &&
+          incoming().id == collaboratorId &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser() && isValidId(userId) && isValidId(collaboratorId) &&
+          isValidCollaborator(incoming()) &&
+          (isOwner(userId) || isAdmin()) &&
+          incoming().id == existing().id &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'firstName', 'lastName', 'position', 'phone', 'email', 'birthDate',
+            'notes', 'autoRemindTasks', 'autoRemindBirthdays', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(collaboratorId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /groupRefs/{groupId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(groupId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (isOwner(userId) || isAdmin()) && existing().userId == userId;
+        allow create: if isVerifiedUser() && isValidId(userId) && isValidId(groupId) &&
+          isValidGroupRef(incoming()) &&
+          incoming().userId == userId &&
+          incoming().groupId == groupId &&
+          incoming().joinedAt == request.time &&
+          existsAfter(/databases/$(database)/documents/groups/$(groupId)/members/$(userId)) &&
+          (isOwner(userId) || isGroupLeader(groupId) || isAdmin());
+        allow update: if isVerifiedUser() && isValidId(userId) && isValidId(groupId) &&
+          isValidGroupRef(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().groupId == existing().groupId &&
+          incoming().joinedAt == existing().joinedAt && (
+            isAdmin() ||
+            ((isOwner(userId) || isGroupLeader(groupId)) && incoming().diff(existing()).affectedKeys().hasOnly(['groupName', 'role']))
+          );
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(groupId) && (isOwner(userId) || isGroupLeader(groupId) || isAdmin());
+      }
+
+      match /externalTaskRefs/{taskId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(taskId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (isOwner(userId) || isAdmin()) && existing().userId == userId;
+        allow create: if isVerifiedUser() && isValidId(userId) && isValidId(taskId) &&
+          isValidExternalTaskRef(incoming()) &&
+          incoming().userId == userId &&
+          incoming().taskId == taskId &&
+          incoming().grantedBy == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          (isGroupMember(incoming().groupId) || isAdmin()) &&
+          (areCompanions(request.auth.uid, userId) || exists(/databases/$(database)/documents/userProfiles/$(userId)) || isAdmin()) &&
+          existsAfter(/databases/$(database)/documents/groups/$(incoming().groupId)/tasks/$(taskId));
+        allow update: if false;
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(taskId) &&
+          (isOwner(userId) || existing().grantedBy == request.auth.uid || isGroupLeader(existing().groupId) || isAdmin());
+      }
+
+      match /tasks/{taskId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(taskId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (isOwner(userId) || isAdmin()) && existing().creatorId == userId;
+        allow create: if isVerifiedUser() && isValidId(userId) && isValidId(taskId) &&
+          isValidTask(incoming()) &&
+          isOwner(userId) &&
+          incoming().scope == 'personal' &&
+          incoming().groupId == '' &&
+          incoming().creatorId == request.auth.uid &&
+          (incoming().assigneeId == request.auth.uid || isUserCollaborator(userId, incoming().assigneeId)) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if canUpdatePersonalTask();
+
+        // Reuse the maps to stay within Firestore's expression budget.
+        function canUpdatePersonalTask() {
+          let next = request.resource.data;
+          let prev = resource.data;
+          return isVerifiedUser() && isValidId(userId) && isValidId(taskId) &&
+            isValidTask(next) &&
+            next.scope == prev.scope &&
+            next.groupId == prev.groupId &&
+            next.creatorId == prev.creatorId &&
+            next.createdAt == prev.createdAt &&
+            next.updatedAt == request.time && (
+              (isOwner(userId) &&
+               prev.status != 'archived' &&
+               (next.assigneeId == prev.assigneeId || next.assigneeId == request.auth.uid || isUserCollaborator(userId, next.assigneeId)) &&
+               next.diff(prev).affectedKeys().hasOnly([
+                'title', 'description', 'quadrant', 'isUrgent', 'isImportant', 'status',
+                'creatorName', 'assigneeId', 'assigneeName', 'dueDate', 'estimatedPomodoros', 'completedPomodoros', 'subtasksCount',
+                'completedSubtasksCount', 'commentsCount', 'attachmentsCount', 'googleEventId',
+                'completedAt', 'context', 'isProject', 'startDate', 'startTime', 'dependsOnTaskId', 'tagIds', 'recurrence', 'updatedAt'
+              ])) ||
+              isAdmin()
+            );
+        }
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(taskId) && (isOwner(userId) || isAdmin());
+
+        match /subtasks/{subtaskId} {
+          allow get: if isSignedIn() && isValidId(userId) && isValidId(taskId) && isValidId(subtaskId) && (isOwner(userId) || isAdmin());
+          allow list: if isSignedIn() && (isOwner(userId) || isAdmin()) && existing().taskId == taskId;
+          allow create: if isVerifiedUser() && isValidId(userId) && isValidId(taskId) && isValidId(subtaskId) &&
+            isValidSubtask(incoming()) &&
+            isOwner(userId) &&
+            incoming().taskId == taskId &&
+            incoming().creatorId == request.auth.uid &&
+            incoming().createdAt == request.time &&
+            incoming().updatedAt == request.time &&
+            existsAfter(/databases/$(database)/documents/users/$(userId)/tasks/$(taskId));
+          allow update: if isVerifiedUser() && isValidId(userId) && isValidId(taskId) && isValidId(subtaskId) &&
+            isValidSubtask(incoming()) &&
+            incoming().taskId == existing().taskId &&
+            incoming().creatorId == existing().creatorId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time && (
+              isAdmin() ||
+              (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'dueDate', 'completed', 'assigneeId', 'assigneeName', 'updatedAt']))
+            );
+          allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(taskId) && isValidId(subtaskId) && (isOwner(userId) || isAdmin());
+        }
+
+        match /comments/{commentId} {
+          allow get: if isSignedIn() && isValidId(userId) && isValidId(taskId) && isValidId(commentId) && (isOwner(userId) || isAdmin());
+          allow list: if isSignedIn() && (isOwner(userId) || isAdmin()) && existing().taskId == taskId;
+          allow create: if isVerifiedUser() && isValidId(userId) && isValidId(taskId) && isValidId(commentId) &&
+            isValidComment(incoming()) &&
+            isOwner(userId) &&
+            incoming().taskId == taskId &&
+            incoming().authorId == request.auth.uid &&
+            incoming().createdAt == request.time &&
+            existsAfter(/databases/$(database)/documents/users/$(userId)/tasks/$(taskId));
+          allow update: if false;
+          allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(taskId) && isValidId(commentId) && (isOwner(userId) || isAdmin());
+        }
+
+        match /attachments/{attachmentId} {
+          allow get: if isSignedIn() && isValidId(userId) && isValidId(taskId) && isValidId(attachmentId) && (isOwner(userId) || isAdmin());
+          allow list: if isSignedIn() && (isOwner(userId) || isAdmin()) && existing().taskId == taskId;
+          allow create: if isVerifiedUser() && isValidId(userId) && isValidId(taskId) && isValidId(attachmentId) &&
+            isValidAttachment(incoming()) &&
+            isOwner(userId) &&
+            incoming().taskId == taskId &&
+            incoming().uploaderId == request.auth.uid &&
+            incoming().createdAt == request.time &&
+            existsAfter(/databases/$(database)/documents/users/$(userId)/tasks/$(taskId));
+          allow update: if false;
+          allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(taskId) && isValidId(attachmentId) && (isOwner(userId) || isAdmin());
+        }
+      }
+
+      match /pomodoroSessions/{sessionId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(sessionId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (isOwner(userId) || isAdmin()) && existing().userId == userId;
+        allow create: if isVerifiedUser() && isValidId(userId) && isValidId(sessionId) &&
+          isValidPomodoroSession(incoming()) &&
+          isOwner(userId) &&
+          incoming().userId == request.auth.uid &&
+          incoming().completedAt == request.time;
+        allow update: if false;
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(sessionId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /notifications/{notificationId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(notificationId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (isOwner(userId) || isAdmin()) && existing().recipientId == userId;
+        allow create: if isVerifiedUser() && isValidId(userId) && isValidId(notificationId) &&
+          isValidNotification(incoming()) &&
+          incoming().recipientId == userId &&
+          incoming().senderId == request.auth.uid &&
+          incoming().read == false &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/userProfiles/$(userId));
+        allow update: if isVerifiedUser() && isValidId(userId) && isValidId(notificationId) &&
+          isValidNotification(incoming()) &&
+          incoming().recipientId == existing().recipientId &&
+          incoming().senderId == existing().senderId &&
+          incoming().createdAt == existing().createdAt && (
+            isAdmin() ||
+            (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['read']))
+          );
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(notificationId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /inbox/{itemId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(itemId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (isOwner(userId) || isAdmin()) && existing().userId == userId;
+        allow create: if isVerifiedUser() && isValidId(userId) && isValidId(itemId) &&
+          isValidInboxItem(incoming()) &&
+          isOwner(userId) &&
+          incoming().userId == request.auth.uid &&
+          incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(itemId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /automationRules/{ruleId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(ruleId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (isOwner(userId) || isAdmin()) && existing().ownerOrGroupId == userId;
+        allow create: if isVerifiedUser() && isValidId(userId) && isValidId(ruleId) &&
+          isValidAutomationRule(incoming()) &&
+          isOwner(userId) &&
+          incoming().scope == 'personal' &&
+          incoming().ownerOrGroupId == userId &&
+          incoming().creatorId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser() && isValidId(userId) && isValidId(ruleId) &&
+          isValidAutomationRule(incoming()) &&
+          incoming().scope == existing().scope &&
+          incoming().ownerOrGroupId == existing().ownerOrGroupId &&
+          incoming().creatorId == existing().creatorId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isAdmin() ||
+            (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'triggerType', 'triggerValue', 'actionType', 'targetUserId', 'targetUserName', 'enabled', 'updatedAt']))
+          );
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(ruleId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /tags/{tagId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(tagId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (isOwner(userId) || isAdmin()) && existing().ownerOrGroupId == userId;
+        allow create: if isVerifiedUser() && isValidId(userId) && isValidId(tagId) &&
+          isValidTaskTag(incoming()) &&
+          isOwner(userId) &&
+          incoming().scope == 'personal' &&
+          incoming().ownerOrGroupId == userId &&
+          incoming().creatorId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser() && isValidId(userId) && isValidId(tagId) &&
+          isValidTaskTag(incoming()) &&
+          incoming().scope == existing().scope &&
+          incoming().ownerOrGroupId == existing().ownerOrGroupId &&
+          incoming().creatorId == existing().creatorId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isAdmin() ||
+            (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'color', 'updatedAt']))
+          );
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(tagId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /gtdContexts/{contextId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(contextId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (isOwner(userId) || isAdmin()) && existing().ownerOrGroupId == userId;
+        allow create: if isVerifiedUser() && isValidId(userId) && isValidId(contextId) &&
+          isValidGtdContext(incoming()) &&
+          isOwner(userId) &&
+          incoming().scope == 'personal' &&
+          incoming().ownerOrGroupId == userId &&
+          incoming().creatorId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser() && isValidId(userId) && isValidId(contextId) &&
+          isValidGtdContext(incoming()) &&
+          incoming().scope == existing().scope &&
+          incoming().ownerOrGroupId == existing().ownerOrGroupId &&
+          incoming().creatorId == existing().creatorId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isAdmin() ||
+            (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'updatedAt']))
+          );
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(contextId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    match /groupInvites/{inviteCode} {
+      allow get: if isSignedIn() && isValidId(inviteCode);
+      allow list: if false;
+      allow create: if isVerifiedUser() && isValidId(inviteCode) &&
+        isValidGroupInvite(incoming()) &&
+        incoming().code == inviteCode &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time && (
+          isAdmin() ||
+          isGroupLeader(incoming().groupId) ||
+          (existsAfter(/databases/$(database)/documents/groups/$(incoming().groupId)) &&
+           getAfter(/databases/$(database)/documents/groups/$(incoming().groupId)).data.ownerId == request.auth.uid)
+        );
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(inviteCode) && (isGroupLeader(existing().groupId) || isAdmin());
+    }
+
+    match /groups/{groupId} {
+      allow get: if isSignedIn() && isValidId(groupId) && (isGroupMember(groupId) || isAdmin());
+      allow list: if isSignedIn() && isAdmin() && existing().ownerId is string;
+      allow create: if isVerifiedUser() && isValidId(groupId) &&
+        isValidWorkGroup(incoming()) &&
+        incoming().id == groupId &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/groups/$(groupId)/members/$(request.auth.uid));
+      allow update: if isVerifiedUser() && isValidId(groupId) &&
+        isValidWorkGroup(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (isGroupLeader(groupId) && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'updatedAt']))
+        );
+      allow delete: if isVerifiedUser() && isValidId(groupId) && (existing().ownerId == request.auth.uid || isAdmin());
+
+      match /members/{memberUid} {
+        allow get: if isSignedIn() && isValidId(groupId) && isValidId(memberUid) && (isGroupMember(groupId) || isAdmin());
+        allow list: if isSignedIn() && (isGroupMember(groupId) || isAdmin()) && existing().groupId == groupId;
+        allow create: if isVerifiedUser() && isValidId(groupId) && isValidId(memberUid) &&
+          isValidGroupMember(incoming()) &&
+          incoming().uid == memberUid &&
+          incoming().groupId == groupId &&
+          incoming().joinedAt == request.time &&
+          incoming().updatedAt == request.time &&
+          existsAfter(/databases/$(database)/documents/users/$(memberUid)/groupRefs/$(groupId)) && (
+            (request.auth.uid == memberUid && incoming().role == 'leader' &&
+             existsAfter(/databases/$(database)/documents/groups/$(groupId)) &&
+             getAfter(/databases/$(database)/documents/groups/$(groupId)).data.ownerId == request.auth.uid) ||
+            isGroupLeader(groupId) ||
+            isAdmin() ||
+            (request.auth.uid == memberUid && incoming().role == 'member' &&
+             incoming().inviteCode.size() >= 4 &&
+             exists(/databases/$(database)/documents/groupInvites/$(incoming().inviteCode)) &&
+             get(/databases/$(database)/documents/groupInvites/$(incoming().inviteCode)).data.groupId == groupId)
+          );
+        allow update: if isVerifiedUser() && isValidId(groupId) && isValidId(memberUid) &&
+          isValidGroupMember(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().groupId == existing().groupId &&
+          incoming().joinedAt == existing().joinedAt &&
+          incoming().updatedAt == request.time && (
+            ((isGroupLeader(groupId) || isAdmin()) && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'updatedAt'])) ||
+            (request.auth.uid == memberUid && incoming().role == existing().role && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'updatedAt']))
+          );
+        allow delete: if isVerifiedUser() && isValidId(groupId) && isValidId(memberUid) &&
+          (isGroupLeader(groupId) || isAdmin() || request.auth.uid == memberUid);
+      }
+
+      match /tasks/{taskId} {
+        allow get: if isSignedIn() && isValidId(groupId) && isValidId(taskId) && (
+          isGroupMember(groupId) ||
+          isAdmin() ||
+          (('participantIds' in existing()) && request.auth.uid in existing().participantIds)
+        );
+        allow list: if isSignedIn() && (isGroupMember(groupId) || isAdmin()) && existing().groupId == groupId;
+        allow create: if isVerifiedUser() && isValidId(groupId) && isValidId(taskId) &&
+          isValidTask(incoming()) &&
+          (isGroupMember(groupId) || isAdmin()) &&
+          incoming().scope == 'group' &&
+          incoming().groupId == groupId &&
+          incoming().creatorId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          canAssignInGroup(groupId, incoming().assigneeId);
+        allow update: if isVerifiedUser() && isValidId(groupId) && isValidId(taskId) &&
+          isValidTask(incoming()) &&
+          (isGroupMember(groupId) || (('participantIds' in existing()) && request.auth.uid in existing().participantIds) || isAdmin()) &&
+          incoming().scope == existing().scope &&
+          incoming().groupId == existing().groupId &&
+          incoming().creatorId == existing().creatorId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            ((isGroupMember(groupId) || existing().assigneeId == request.auth.uid) &&
+             existing().status != 'archived' &&
+             (incoming().assigneeId == existing().assigneeId || canAssignInGroup(groupId, incoming().assigneeId)) &&
+             incoming().diff(existing()).affectedKeys().hasOnly([
+               'title', 'description', 'quadrant', 'isUrgent', 'isImportant', 'status',
+               'creatorName', 'assigneeId', 'assigneeName', 'dueDate', 'estimatedPomodoros', 'completedPomodoros',
+               'subtasksCount', 'completedSubtasksCount', 'commentsCount', 'attachmentsCount',
+               'googleEventId', 'completedAt', 'context', 'isProject', 'startDate', 'startTime', 'dependsOnTaskId', 'tagIds', 'participantIds', 'recurrence', 'updatedAt'
+             ])) ||
+            (isGroupMember(groupId) &&
+             existing().status != 'archived' &&
+             incoming().assigneeId == existing().assigneeId &&
+             incoming().assigneeName == existing().assigneeName &&
+             incoming().diff(existing()).affectedKeys().hasOnly([
+               'status', 'completedPomodoros', 'subtasksCount', 'completedSubtasksCount',
+               'commentsCount', 'attachmentsCount', 'googleEventId', 'completedAt', 'tagIds', 'participantIds', 'recurrence', 'updatedAt'
+             ])) ||
+            (('participantIds' in existing()) && request.auth.uid in existing().participantIds &&
+             existing().status != 'archived' &&
+             incoming().assigneeId == existing().assigneeId &&
+             incoming().assigneeName == existing().assigneeName &&
+             incoming().diff(existing()).affectedKeys().hasOnly([
+               'status', 'completedPomodoros', 'subtasksCount', 'completedSubtasksCount',
+               'commentsCount', 'attachmentsCount', 'completedAt', 'updatedAt'
+             ])) ||
+            isAdmin()
+          );
+        allow delete: if isVerifiedUser() && isValidId(groupId) && isValidId(taskId) &&
+          (isAdmin() || isGroupLeader(groupId) || existing().creatorId == request.auth.uid);
+
+        match /subtasks/{subtaskId} {
+          allow get: if isSignedIn() && isValidId(groupId) && isValidId(taskId) && isValidId(subtaskId) && (isGroupMember(groupId) || isGroupTaskExternalParticipant(groupId, taskId) || isAdmin());
+          allow list: if isSignedIn() && (isGroupMember(groupId) || isGroupTaskExternalParticipant(groupId, taskId) || isAdmin()) && existing().taskId == taskId;
+          allow create: if isVerifiedUser() && isValidId(groupId) && isValidId(taskId) && isValidId(subtaskId) &&
+            isValidSubtask(incoming()) &&
+            (isGroupMember(groupId) || isGroupTaskExternalParticipantAfter(groupId, taskId) || isAdmin()) &&
+            incoming().taskId == taskId &&
+            incoming().creatorId == request.auth.uid &&
+            incoming().createdAt == request.time &&
+            incoming().updatedAt == request.time &&
+            existsAfter(/databases/$(database)/documents/groups/$(groupId)/tasks/$(taskId));
+          allow update: if isVerifiedUser() && isValidId(groupId) && isValidId(taskId) && isValidId(subtaskId) &&
+            isValidSubtask(incoming()) &&
+            (isGroupMember(groupId) || isGroupTaskExternalParticipant(groupId, taskId) || isAdmin()) &&
+            incoming().taskId == existing().taskId &&
+            incoming().creatorId == existing().creatorId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time && (
+              isAdmin() ||
+              ((isGroupMember(groupId) || existing().creatorId == request.auth.uid || existing().assigneeId == request.auth.uid) &&
+               incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'dueDate', 'completed', 'assigneeId', 'assigneeName', 'updatedAt'])) ||
+              (incoming().assigneeId == existing().assigneeId &&
+               incoming().assigneeName == existing().assigneeName &&
+               incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt']))
+            );
+          allow delete: if isVerifiedUser() && isValidId(groupId) && isValidId(taskId) && isValidId(subtaskId) &&
+            (isAdmin() || isGroupLeader(groupId) || existing().creatorId == request.auth.uid);
+        }
+
+        match /comments/{commentId} {
+          allow get: if isSignedIn() && isValidId(groupId) && isValidId(taskId) && isValidId(commentId) && (isGroupMember(groupId) || isGroupTaskExternalParticipant(groupId, taskId) || isAdmin());
+          allow list: if isSignedIn() && (isGroupMember(groupId) || isGroupTaskExternalParticipant(groupId, taskId) || isAdmin()) && existing().taskId == taskId;
+          allow create: if isVerifiedUser() && isValidId(groupId) && isValidId(taskId) && isValidId(commentId) &&
+            isValidComment(incoming()) &&
+            (isGroupMember(groupId) || isGroupTaskExternalParticipantAfter(groupId, taskId) || isAdmin()) &&
+            incoming().taskId == taskId &&
+            incoming().authorId == request.auth.uid &&
+            incoming().createdAt == request.time &&
+            existsAfter(/databases/$(database)/documents/groups/$(groupId)/tasks/$(taskId));
+          allow update: if false;
+          allow delete: if isVerifiedUser() && isValidId(groupId) && isValidId(taskId) && isValidId(commentId) &&
+            (isAdmin() || isGroupLeader(groupId) || existing().authorId == request.auth.uid);
+        }
+
+        match /attachments/{attachmentId} {
+          allow get: if isSignedIn() && isValidId(groupId) && isValidId(taskId) && isValidId(attachmentId) && (isGroupMember(groupId) || isGroupTaskExternalParticipant(groupId, taskId) || isAdmin());
+          allow list: if isSignedIn() && (isGroupMember(groupId) || isGroupTaskExternalParticipant(groupId, taskId) || isAdmin()) && existing().taskId == taskId;
+          allow create: if isVerifiedUser() && isValidId(groupId) && isValidId(taskId) && isValidId(attachmentId) &&
+            isValidAttachment(incoming()) &&
+            (isGroupMember(groupId) || isGroupTaskExternalParticipantAfter(groupId, taskId) || isAdmin()) &&
+            incoming().taskId == taskId &&
+            incoming().uploaderId == request.auth.uid &&
+            incoming().createdAt == request.time &&
+            existsAfter(/databases/$(database)/documents/groups/$(groupId)/tasks/$(taskId));
+          allow update: if false;
+          allow delete: if isVerifiedUser() && isValidId(groupId) && isValidId(taskId) && isValidId(attachmentId) &&
+            (isAdmin() || isGroupLeader(groupId) || existing().uploaderId == request.auth.uid);
+        }
+      }
+
+      match /messages/{messageId} {
+        allow get: if isSignedIn() && isValidId(groupId) && isValidId(messageId) && (isGroupMember(groupId) || isAdmin());
+        allow list: if isSignedIn() && (isGroupMember(groupId) || isAdmin()) && existing().groupId == groupId;
+        allow create: if isVerifiedUser() && isValidId(groupId) && isValidId(messageId) &&
+          isValidGroupMessage(incoming()) &&
+          isGroupMember(groupId) &&
+          incoming().groupId == groupId &&
+          incoming().senderId == request.auth.uid &&
+          incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isVerifiedUser() && isValidId(groupId) && isValidId(messageId) &&
+          (existing().senderId == request.auth.uid || isGroupLeader(groupId) || isAdmin());
+      }
+
+      match /automationRules/{ruleId} {
+        allow get: if isSignedIn() && isValidId(groupId) && isValidId(ruleId) && (isGroupMember(groupId) || isAdmin());
+        allow list: if isSignedIn() && (isGroupMember(groupId) || isAdmin()) && existing().ownerOrGroupId == groupId;
+        allow create: if isVerifiedUser() && isValidId(groupId) && isValidId(ruleId) &&
+          isValidAutomationRule(incoming()) &&
+          (isGroupLeader(groupId) || isAdmin()) &&
+          incoming().scope == 'group' &&
+          incoming().ownerOrGroupId == groupId &&
+          incoming().creatorId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser() && isValidId(groupId) && isValidId(ruleId) &&
+          isValidAutomationRule(incoming()) &&
+          (isGroupLeader(groupId) || isAdmin()) &&
+          incoming().scope == existing().scope &&
+          incoming().ownerOrGroupId == existing().ownerOrGroupId &&
+          incoming().creatorId == existing().creatorId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'triggerType', 'triggerValue', 'actionType', 'targetUserId', 'targetUserName', 'enabled', 'updatedAt']);
+        allow delete: if isVerifiedUser() && isValidId(groupId) && isValidId(ruleId) && (isGroupLeader(groupId) || isAdmin());
+      }
+
+      match /tags/{tagId} {
+        allow get: if isSignedIn() && isValidId(groupId) && isValidId(tagId) && (isGroupMember(groupId) || isAdmin());
+        allow list: if isSignedIn() && (isGroupMember(groupId) || isAdmin()) && existing().ownerOrGroupId == groupId;
+        allow create: if isVerifiedUser() && isValidId(groupId) && isValidId(tagId) &&
+          isValidTaskTag(incoming()) &&
+          (isGroupMember(groupId) || isAdmin()) &&
+          incoming().scope == 'group' &&
+          incoming().ownerOrGroupId == groupId &&
+          incoming().creatorId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser() && isValidId(groupId) && isValidId(tagId) &&
+          isValidTaskTag(incoming()) &&
+          (isGroupMember(groupId) || isAdmin()) &&
+          incoming().scope == existing().scope &&
+          incoming().ownerOrGroupId == existing().ownerOrGroupId &&
+          incoming().creatorId == existing().creatorId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'color', 'updatedAt']);
+        allow delete: if isVerifiedUser() && isValidId(groupId) && isValidId(tagId) &&
+          (isAdmin() || isGroupLeader(groupId) || existing().creatorId == request.auth.uid);
+      }
+
+      match /gtdContexts/{contextId} {
+        allow get: if isSignedIn() && isValidId(groupId) && isValidId(contextId) && (isGroupMember(groupId) || isAdmin());
+        allow list: if isSignedIn() && (isGroupMember(groupId) || isAdmin()) && existing().ownerOrGroupId == groupId;
+        allow create: if isVerifiedUser() && isValidId(groupId) && isValidId(contextId) &&
+          isValidGtdContext(incoming()) &&
+          (isGroupMember(groupId) || isAdmin()) &&
+          incoming().scope == 'group' &&
+          incoming().ownerOrGroupId == groupId &&
+          incoming().creatorId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser() && isValidId(groupId) && isValidId(contextId) &&
+          isValidGtdContext(incoming()) &&
+          (isGroupMember(groupId) || isAdmin()) &&
+          incoming().scope == existing().scope &&
+          incoming().ownerOrGroupId == existing().ownerOrGroupId &&
+          incoming().creatorId == existing().creatorId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'updatedAt']);
+        allow delete: if isVerifiedUser() && isValidId(groupId) && isValidId(contextId) &&
+          (isAdmin() || isGroupLeader(groupId) || existing().creatorId == request.auth.uid);
+      }
+    }
+
+    match /connections/{connectionId} {
+      allow get: if isSignedIn() && isValidId(connectionId) && (resource == null || request.auth.uid in existing().participants || isAdmin());
+      allow list: if isSignedIn() && (request.auth.uid in existing().participants || isAdmin());
+      allow create: if isVerifiedUser() && isValidId(connectionId) &&
+        isValidConnection(incoming()) &&
+        connectionId == (incoming().participants[0] + '_' + incoming().participants[1]) &&
+        incoming().createdBy == request.auth.uid &&
+        request.auth.uid in incoming().participants &&
+        incoming().createdAt == request.time &&
+        exists(/databases/$(database)/documents/userProfiles/$(incoming().participants[0])) &&
+        exists(/databases/$(database)/documents/userProfiles/$(incoming().participants[1]));
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(connectionId) && (request.auth.uid in existing().participants || isAdmin());
+    }
+
+    match /sharedTasks/{taskId} {
+      allow get: if isSignedIn() && isValidId(taskId) && (resource == null || (('participantIds' in existing()) && request.auth.uid in existing().participantIds) || isAdmin());
+      allow list: if isSignedIn() && (request.auth.uid in existing().participantIds || isAdmin());
+      allow create: if isVerifiedUser() && isValidId(taskId) &&
+        isValidTask(incoming()) &&
+        incoming().scope == 'shared' &&
+        incoming().groupId == '' &&
+        ('participantIds' in incoming()) &&
+        incoming().participantIds.size() >= 2 &&
+        incoming().participantIds.size() <= 20 &&
+        (isAdmin() || (
+          incoming().creatorId == request.auth.uid &&
+          incoming().participantIds[0] == incoming().creatorId &&
+          (incoming().assigneeId in incoming().participantIds || isUserCollaborator(incoming().creatorId, incoming().assigneeId)) &&
+          (areCompanions(incoming().creatorId, incoming().participantIds[1]) || exists(/databases/$(database)/documents/userProfiles/$(incoming().participantIds[1]))) &&
+          (incoming().assigneeId == incoming().creatorId || incoming().assigneeId == incoming().participantIds[1] || areCompanions(incoming().creatorId, incoming().assigneeId) || exists(/databases/$(database)/documents/userProfiles/$(incoming().assigneeId)) || isUserCollaborator(incoming().creatorId, incoming().assigneeId))
+        )) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(taskId) &&
+        isValidTask(incoming()) &&
+        ((('participantIds' in existing()) && request.auth.uid in existing().participantIds) || isAdmin()) &&
+        incoming().scope == existing().scope &&
+        incoming().groupId == existing().groupId &&
+        incoming().creatorId == existing().creatorId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        ('participantIds' in incoming()) &&
+        incoming().participantIds.size() >= 2 &&
+        incoming().participantIds.size() <= 20 &&
+        existing().creatorId in incoming().participantIds && (
+          (existing().status != 'archived' &&
+           incoming().participantIds == existing().participantIds &&
+           (incoming().assigneeId == existing().assigneeId || incoming().assigneeId in incoming().participantIds || isUserCollaborator(request.auth.uid, incoming().assigneeId)) &&
+           incoming().diff(existing()).affectedKeys().hasOnly([
+             'title', 'description', 'quadrant', 'isUrgent', 'isImportant', 'status',
+             'creatorName', 'assigneeId', 'assigneeName', 'dueDate', 'estimatedPomodoros', 'completedPomodoros',
+             'subtasksCount', 'completedSubtasksCount', 'commentsCount', 'attachmentsCount',
+             'googleEventId', 'completedAt', 'context', 'isProject', 'startDate', 'startTime', 'dependsOnTaskId', 'tagIds', 'recurrence', 'updatedAt'
+           ])) ||
+          (existing().status != 'archived' &&
+           (incoming().assigneeId == existing().assigneeId || incoming().assigneeId in incoming().participantIds || isUserCollaborator(request.auth.uid, incoming().assigneeId)) &&
+           (incoming().assigneeId == existing().assigneeId || incoming().assigneeId == request.auth.uid || incoming().assigneeId in existing().participantIds || areCompanions(request.auth.uid, incoming().assigneeId) || exists(/databases/$(database)/documents/userProfiles/$(incoming().assigneeId)) || isUserCollaborator(request.auth.uid, incoming().assigneeId)) &&
+           incoming().diff(existing()).affectedKeys().hasOnly([
+             'title', 'description', 'quadrant', 'isUrgent', 'isImportant', 'status',
+             'creatorName', 'assigneeId', 'assigneeName', 'participantIds', 'dueDate', 'estimatedPomodoros', 'completedPomodoros',
+             'subtasksCount', 'completedSubtasksCount', 'commentsCount', 'attachmentsCount',
+             'googleEventId', 'completedAt', 'context', 'isProject', 'startDate', 'startTime', 'dependsOnTaskId', 'tagIds', 'recurrence', 'updatedAt'
+           ])) ||
+          isAdmin()
+        );
+      allow delete: if isVerifiedUser() && isValidId(taskId) && (isAdmin() || existing().creatorId == request.auth.uid);
+
+      match /subtasks/{subtaskId} {
+        allow get: if isSignedIn() && isValidId(taskId) && isValidId(subtaskId) && (isAdmin() || isSharedTaskParticipant(taskId));
+        allow list: if isSignedIn() && (isAdmin() || isSharedTaskParticipant(taskId)) && existing().taskId == taskId;
+        allow create: if isVerifiedUser() && isValidId(taskId) && isValidId(subtaskId) &&
+          isValidSubtask(incoming()) &&
+          (isAdmin() || isSharedTaskParticipantAfter(taskId)) &&
+          incoming().taskId == taskId &&
+          (isAdmin() || incoming().creatorId == request.auth.uid) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser() && isValidId(taskId) && isValidId(subtaskId) &&
+          isValidSubtask(incoming()) &&
+          (isAdmin() || isSharedTaskParticipant(taskId)) &&
+          incoming().taskId == existing().taskId &&
+          incoming().creatorId == existing().creatorId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'dueDate', 'completed', 'assigneeId', 'assigneeName', 'updatedAt']);
+        allow delete: if isVerifiedUser() && isValidId(taskId) && isValidId(subtaskId) && (isAdmin() || isSharedTaskParticipant(taskId));
+      }
+
+      match /comments/{commentId} {
+        allow get: if isSignedIn() && isValidId(taskId) && isValidId(commentId) && (isAdmin() || isSharedTaskParticipant(taskId));
+        allow list: if isSignedIn() && (isAdmin() || isSharedTaskParticipant(taskId)) && existing().taskId == taskId;
+        allow create: if isVerifiedUser() && isValidId(taskId) && isValidId(commentId) &&
+          isValidComment(incoming()) &&
+          (isAdmin() || isSharedTaskParticipantAfter(taskId)) &&
+          incoming().taskId == taskId &&
+          (isAdmin() || incoming().authorId == request.auth.uid) &&
+          incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isVerifiedUser() && isValidId(taskId) && isValidId(commentId) &&
+          (isAdmin() || existing().authorId == request.auth.uid);
+      }
+
+      match /attachments/{attachmentId} {
+        allow get: if isSignedIn() && isValidId(taskId) && isValidId(attachmentId) && (isAdmin() || isSharedTaskParticipant(taskId));
+        allow list: if isSignedIn() && (isAdmin() || isSharedTaskParticipant(taskId)) && existing().taskId == taskId;
+        allow create: if isVerifiedUser() && isValidId(taskId) && isValidId(attachmentId) &&
+          isValidAttachment(incoming()) &&
+          (isAdmin() || isSharedTaskParticipantAfter(taskId)) &&
+          incoming().taskId == taskId &&
+          (isAdmin() || incoming().uploaderId == request.auth.uid) &&
+          incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isVerifiedUser() && isValidId(taskId) && isValidId(attachmentId) &&
+          (isAdmin() || existing().uploaderId == request.auth.uid);
+      }
+    }
+
+    match /directChats/{chatId} {
+      allow get: if isSignedIn() && isValidId(chatId) && (resource == null || request.auth.uid in existing().participants || isAdmin());
+      allow list: if isSignedIn() && (request.auth.uid in existing().participants || isAdmin());
+      allow create: if isVerifiedUser() && isValidId(chatId) &&
+        isValidDirectChat(incoming()) &&
+        request.auth.uid in incoming().participants &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(chatId) &&
+        isValidDirectChat(incoming()) &&
+        incoming().participants == existing().participants &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (request.auth.uid in existing().participants && incoming().diff(existing()).affectedKeys().hasOnly(['lastMessage', 'updatedAt', 'participantAName', 'participantBName']))
+        );
+      allow delete: if isAdmin() && isValidId(chatId);
+
+      match /messages/{messageId} {
+        allow get: if isSignedIn() && isValidId(chatId) && isValidId(messageId) && (isDirectChatParticipant(chatId) || isAdmin());
+        allow list: if isSignedIn() && (isDirectChatParticipant(chatId) || isAdmin()) && existing().chatId == chatId;
+        allow create: if isVerifiedUser() && isValidId(chatId) && isValidId(messageId) &&
+          isValidDirectMessage(incoming()) &&
+          isDirectChatParticipant(chatId) &&
+          incoming().chatId == chatId &&
+          incoming().senderId == request.auth.uid &&
+          incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isVerifiedUser() && isValidId(chatId) && isValidId(messageId) &&
+          (existing().senderId == request.auth.uid || isAdmin());
+      }
+    }
+  }
+}

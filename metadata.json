@@ -1,0 +1,6 @@
+{
+  "name": "Pomotask",
+  "description": "Gestión inteligente de tareas con Matriz de Eisenhower, técnica Pomodoro, planificador estilo Monday (tabla, Kanban y calendario), grupos con roles, mensajería en tiempo real, Google Calendar, Gmail y asistente virtual de IA.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

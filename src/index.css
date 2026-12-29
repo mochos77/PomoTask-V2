@@ -1,0 +1,182 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Public Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.4rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.55rem;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.7rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.9rem;
+  --text-2xl: 1.625rem;
+  --text-2xl--line-height: 2.1rem;
+}
+
+:root {
+  color-scheme: light;
+  --pt-canvas: #F7F5EE;
+  --pt-cream: #FAF8F3;
+  --pt-sidebar: #EFF1EC;
+  --pt-sidebar-active: #DCE5DC;
+  --pt-surface: #FFFFFF;
+  --pt-border: #E4E0D5;
+  --pt-ink: #141B16;
+  --pt-muted: #3F4941;
+  --pt-subtle: #505B52;
+  --pt-sage: #567A60;
+  --pt-sage-hover: #486851;
+  --pt-sage-soft: #E9F0EA;
+  --pt-sage-border: #C8D9CB;
+}
+
+.dark {
+  color-scheme: dark;
+  --pt-canvas: #111613;
+  --pt-cream: #171E1A;
+  --pt-sidebar: #151B17;
+  --pt-sidebar-active: #233328;
+  --pt-surface: #1C241F;
+  --pt-border: #2C3730;
+  --pt-ink: #F1F4F1;
+  --pt-muted: #B4C0B6;
+  --pt-subtle: #909F94;
+  --pt-sage: #6A9A78;
+  --pt-sage-hover: #5A8867;
+  --pt-sage-soft: #1E2E24;
+  --pt-sage-border: #334D3C;
+}
+
+@layer base {
+  html,
+  body {
+    overscroll-behavior-x: contain;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    background-color: var(--pt-canvas);
+    color: var(--pt-ink);
+    line-height: 1.55;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    color: var(--pt-ink);
+  }
+  input, select, textarea, button, label, th {
+    font-weight: 500;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle warm scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D6D2C7;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #B9B5A8;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #334037;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #46574B;
+}
+
+/* Official Google Sign-In Material Button harmonized with warm stone surfaces */
+.gsi-material-button {
+  -moz-user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  -webkit-appearance: none;
+  background-color: #ffffff;
+  background-image: none;
+  border: 1px solid #DFDBD0;
+  border-radius: 10px;
+  box-sizing: border-box;
+  color: #1F2721;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 600;
+  height: 42px;
+  letter-spacing: 0.01em;
+  outline: none;
+  overflow: hidden;
+  padding: 0 16px;
+  position: relative;
+  text-align: center;
+  transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1), border-color 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  vertical-align: middle;
+  white-space: nowrap;
+  width: 100%;
+}
+
+.gsi-material-button:hover:not(:disabled) {
+  background-color: #FAF8F3;
+  border-color: #C7C2B4;
+  box-shadow: 0 1px 3px rgba(31, 39, 33, 0.06);
+}
+
+html.dark .gsi-material-button {
+  background-color: #222B25;
+  border-color: #36453B;
+  color: #F1F4F1;
+}
+
+html.dark .gsi-material-button:hover:not(:disabled) {
+  background-color: #2A352E;
+  border-color: #485B4F;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+}
+
+.gsi-material-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.gsi-material-button .gsi-material-button-content-wrapper {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  height: 100%;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+  gap: 10px;
+}
+
+.gsi-material-button .gsi-material-button-icon {
+  height: 18px;
+  width: 18px;
+  min-width: 18px;
+}
+
+.gsi-material-button .gsi-material-button-contents {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

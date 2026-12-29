@@ -1,0 +1,530 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted global administrator registry entry",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grantedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedBy", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public non-PII user directory profile for team collaboration",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "photoUrl": { "type": "string", "maxLength": 35000 },
+        "appRole": { "type": "string", "enum": ["admin", "member"] },
+        "isDiscoverable": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "photoUrl", "appRole", "isDiscoverable", "createdAt", "updatedAt"]
+    },
+    "UserPrivateSettings": {
+      "title": "UserPrivateSettings",
+      "description": "Private PII and Pomodoro notification preferences isolated per user",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "pushEnabled": { "type": "boolean" },
+        "emailAlertsEnabled": { "type": "boolean" },
+        "workMinutes": { "type": "number" },
+        "shortBreakMinutes": { "type": "number" },
+        "longBreakMinutes": { "type": "number" },
+        "timeZone": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "autoTaskReminderEnabled": { "type": "boolean" },
+        "autoTaskReminderDaysBefore": { "type": "number" },
+        "autoBirthdayReminderEnabled": { "type": "boolean" },
+        "autoBirthdayDaysBefore": { "type": "number" },
+        "autoGmailReminderEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "pushEnabled", "emailAlertsEnabled", "workMinutes", "shortBreakMinutes", "longBreakMinutes", "updatedAt"]
+    },
+    "Collaborator": {
+      "title": "Collaborator",
+      "description": "Custom collaborator directory entry with contact details and birthday reminder without requiring a PomoTask account",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "firstName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "lastName": { "type": "string", "maxLength": 80 },
+        "position": { "type": "string", "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 254 },
+        "birthDate": { "type": "string", "maxLength": 10 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "autoRemindTasks": { "type": "boolean" },
+        "autoRemindBirthdays": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "firstName", "lastName", "position", "phone", "email", "birthDate", "notes", "autoRemindTasks", "autoRemindBirthdays", "createdAt", "updatedAt"]
+    },
+    "GroupRef": {
+      "title": "GroupRef",
+      "description": "User-scoped index entry linking a user to their active work groups",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["leader", "member"] },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "groupId", "groupName", "role", "joinedAt"]
+    },
+    "WorkGroup": {
+      "title": "WorkGroup",
+      "description": "Collaborative work group with RBAC leadership and invite code",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "inviteCode": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "description", "inviteCode", "ownerId", "createdAt", "updatedAt"]
+    },
+    "GroupInvite": {
+      "title": "GroupInvite",
+      "description": "Invite code mapping to a work group for controlled self-join",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "groupId", "groupName", "createdBy", "createdAt"]
+    },
+    "GroupMember": {
+      "title": "GroupMember",
+      "description": "Authoritative group membership record and team role",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "photoUrl": { "type": "string", "maxLength": 35000 },
+        "role": { "type": "string", "enum": ["leader", "member"] },
+        "inviteCode": { "type": "string", "maxLength": 32 },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "groupId", "displayName", "photoUrl", "role", "inviteCode", "joinedAt", "updatedAt"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Eisenhower Matrix and Monday-style collaborative task",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "quadrant": { "type": "string", "enum": ["do", "schedule", "delegate", "eliminate"] },
+        "isUrgent": { "type": "boolean" },
+        "isImportant": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "in_progress", "in_review", "completed", "archived"] },
+        "scope": { "type": "string", "enum": ["personal", "group", "shared"] },
+        "groupId": { "type": "string", "maxLength": 128 },
+        "creatorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "creatorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "assigneeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assigneeName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "estimatedPomodoros": { "type": "number" },
+        "completedPomodoros": { "type": "number" },
+        "subtasksCount": { "type": "number" },
+        "completedSubtasksCount": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "attachmentsCount": { "type": "number" },
+        "googleEventId": { "type": "string", "maxLength": 200 },
+        "completedAt": { "type": "string", "maxLength": 40 },
+        "context": { "type": "string", "maxLength": 40 },
+        "isProject": { "type": "boolean" },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "startTime": { "type": "string", "maxLength": 10 },
+        "dependsOnTaskId": { "type": "string", "maxLength": 128 },
+        "tagIds": { "type": "array" },
+        "participantIds": { "type": "array" },
+        "recurrence": {
+          "type": "object",
+          "description": "Configurable recurrence rule (daily, weekly, monthly, yearly, custom)"
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title", "description", "quadrant", "isUrgent", "isImportant", "status",
+        "scope", "groupId", "creatorId", "creatorName", "assigneeId", "assigneeName",
+        "dueDate", "estimatedPomodoros", "completedPomodoros", "subtasksCount",
+        "completedSubtasksCount", "commentsCount", "attachmentsCount", "googleEventId",
+        "completedAt", "createdAt", "updatedAt"
+      ]
+    },
+    "InboxItem": {
+      "title": "InboxItem",
+      "description": "GTD Inbox capture item waiting to be processed into an action or project",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "source": { "type": "string", "enum": ["manual", "gmail"] },
+        "emailSender": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "text", "notes", "source", "emailSender", "createdAt"]
+    },
+    "AutomationRule": {
+      "title": "AutomationRule",
+      "description": "No-code workflow rule triggered on task state or quadrant changes",
+      "type": "object",
+      "properties": {
+        "scope": { "type": "string", "enum": ["personal", "group"] },
+        "ownerOrGroupId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "triggerType": { "type": "string", "enum": ["status_changed", "quadrant_changed"] },
+        "triggerValue": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "actionType": { "type": "string", "enum": ["notify_user", "notify_creator", "notify_leaders", "prompt_gmail"] },
+        "targetUserId": { "type": "string", "maxLength": 128 },
+        "targetUserName": { "type": "string", "maxLength": 100 },
+        "enabled": { "type": "boolean" },
+        "creatorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["scope", "ownerOrGroupId", "name", "triggerType", "triggerValue", "actionType", "targetUserId", "targetUserName", "enabled", "creatorId", "createdAt", "updatedAt"]
+    },
+    "TaskTag": {
+      "title": "TaskTag",
+      "description": "Custom color-coded task label for categorizing tasks within a personal or group workspace",
+      "type": "object",
+      "properties": {
+        "scope": { "type": "string", "enum": ["personal", "group"] },
+        "ownerOrGroupId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "color": { "type": "string", "enum": ["rose", "indigo", "emerald", "amber", "sky", "violet", "teal", "orange", "pink", "slate"] },
+        "creatorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["scope", "ownerOrGroupId", "name", "color", "creatorId", "createdAt", "updatedAt"]
+    },
+    "GtdContextItem": {
+      "title": "GtdContextItem",
+      "description": "Customizable GTD context label (e.g. @oficina, @compu, @deposito) per personal or group workspace",
+      "type": "object",
+      "properties": {
+        "scope": { "type": "string", "enum": ["personal", "group"] },
+        "ownerOrGroupId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 140 },
+        "creatorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["scope", "ownerOrGroupId", "name", "description", "creatorId", "createdAt", "updatedAt"]
+    },
+    "CompanionConnection": {
+      "title": "CompanionConnection",
+      "description": "Bidirectional teammate/friend connection enabling mutual task delegation between two users",
+      "type": "object",
+      "properties": {
+        "participants": { "type": "array" },
+        "participantAName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "participantBName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participants", "participantAName", "participantBName", "createdBy", "createdAt"]
+    },
+    "Subtask": {
+      "title": "Subtask",
+      "description": "Assignable subtask with detail notes and due date belonging to a parent task",
+      "type": "object",
+      "properties": {
+        "taskId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "completed": { "type": "boolean" },
+        "assigneeId": { "type": "string", "maxLength": 128 },
+        "assigneeName": { "type": "string", "maxLength": 100 },
+        "creatorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["taskId", "title", "completed", "assigneeId", "assigneeName", "creatorId", "createdAt", "updatedAt"]
+    },
+    "TaskComment": {
+      "title": "TaskComment",
+      "description": "Real-time task comment entry",
+      "type": "object",
+      "properties": {
+        "taskId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["taskId", "authorId", "authorName", "text", "createdAt"]
+    },
+    "TaskAttachment": {
+      "title": "TaskAttachment",
+      "description": "Task file or external link attachment with bounded size",
+      "type": "object",
+      "properties": {
+        "taskId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "mimeType": { "type": "string", "maxLength": 120 },
+        "sizeBytes": { "type": "number" },
+        "url": { "type": "string", "minLength": 1, "maxLength": 300000 },
+        "kind": { "type": "string", "enum": ["link", "file"] },
+        "uploaderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uploaderName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["taskId", "name", "mimeType", "sizeBytes", "url", "kind", "uploaderId", "uploaderName", "createdAt"]
+    },
+    "PomodoroSession": {
+      "title": "PomodoroSession",
+      "description": "Immutable completed Pomodoro focus or break record for weekly stats",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "taskId": { "type": "string", "maxLength": 128 },
+        "taskTitle": { "type": "string", "maxLength": 200 },
+        "quadrant": { "type": "string", "enum": ["do", "schedule", "delegate", "eliminate", "none"] },
+        "groupId": { "type": "string", "maxLength": 128 },
+        "durationMinutes": { "type": "number" },
+        "mode": { "type": "string", "enum": ["work", "short_break", "long_break"] },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "taskId", "taskTitle", "quadrant", "groupId", "durationMinutes", "mode", "dateKey", "completedAt"]
+    },
+    "GroupMessage": {
+      "title": "GroupMessage",
+      "description": "Real-time chat message in a work group channel",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "senderPhotoUrl": { "type": "string", "maxLength": 600 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupId", "senderId", "senderName", "senderPhotoUrl", "text", "createdAt"]
+    },
+    "DirectChat": {
+      "title": "DirectChat",
+      "description": "Two-user direct conversation thread",
+      "type": "object",
+      "properties": {
+        "participants": { "type": "array" },
+        "participantAName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "participantBName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "lastMessage": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participants", "participantAName", "participantBName", "lastMessage", "updatedAt"]
+    },
+    "DirectMessage": {
+      "title": "DirectMessage",
+      "description": "Real-time message in a direct conversation",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chatId", "senderId", "senderName", "text", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "Real-time user notification for assignments, comments, roles, and alerts",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "type": { "type": "string", "enum": ["task_assigned", "comment", "role_changed", "group_invite", "pomodoro", "message", "companion_added", "task_reminder", "birthday_reminder"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "read": { "type": "boolean" },
+        "taskId": { "type": "string", "maxLength": 128 },
+        "groupId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "senderId", "senderName", "type", "title", "body", "read", "taskId", "groupId", "createdAt"]
+    },
+    "ExternalTaskRef": {
+      "title": "ExternalTaskRef",
+      "description": "User-scoped pointer to a group task or subtask assigned to a connected companion outside that group",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "taskId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grantedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "groupId", "groupName", "taskId", "grantedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Global administrator role registry"
+    },
+    "/userProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public non-PII user profiles for team directory and role display"
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateSettings" },
+      "description": "Strictly private user PII (email) and notification/Pomodoro preferences"
+    },
+    "/users/{userId}/groupRefs/{groupId}": {
+      "schema": { "$ref": "#/entities/GroupRef" },
+      "description": "User's joined work groups index synced atomically with group membership"
+    },
+    "/users/{userId}/externalTaskRefs/{taskId}": {
+      "schema": { "$ref": "#/entities/ExternalTaskRef" },
+      "description": "Pointers to group tasks/subtasks delegated to a connected companion outside that group"
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "Personal tasks owned by a specific user"
+    },
+    "/users/{userId}/tasks/{taskId}/subtasks/{subtaskId}": {
+      "schema": { "$ref": "#/entities/Subtask" },
+      "description": "Subtasks belonging to a personal task"
+    },
+    "/users/{userId}/tasks/{taskId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/TaskComment" },
+      "description": "Comments on a personal task"
+    },
+    "/users/{userId}/tasks/{taskId}/attachments/{attachmentId}": {
+      "schema": { "$ref": "#/entities/TaskAttachment" },
+      "description": "Attachments on a personal task"
+    },
+    "/users/{userId}/pomodoroSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/PomodoroSession" },
+      "description": "Immutable completed Pomodoro session history for analytics"
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "Real-time notifications inbox per user"
+    },
+    "/users/{userId}/inbox/{itemId}": {
+      "schema": { "$ref": "#/entities/InboxItem" },
+      "description": "GTD Capture Inbox (Cubo) items per user"
+    },
+    "/users/{userId}/automationRules/{ruleId}": {
+      "schema": { "$ref": "#/entities/AutomationRule" },
+      "description": "Personal no-code workflow automation rules"
+    },
+    "/users/{userId}/tags/{tagId}": {
+      "schema": { "$ref": "#/entities/TaskTag" },
+      "description": "Personal custom task tags/labels"
+    },
+    "/users/{userId}/gtdContexts/{contextId}": {
+      "schema": { "$ref": "#/entities/GtdContextItem" },
+      "description": "Personal customizable GTD contexts"
+    },
+    "/users/{userId}/collaborators/{collaboratorId}": {
+      "schema": { "$ref": "#/entities/Collaborator" },
+      "description": "Strictly private custom collaborator profiles and birthday/task reminder contacts owned by a user"
+    },
+    "/connections/{connectionId}": {
+      "schema": { "$ref": "#/entities/CompanionConnection" },
+      "description": "Bidirectional teammate connections enabling mutual task delegation"
+    },
+    "/sharedTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "Bidirectionally delegated tasks shared between connected teammates"
+    },
+    "/sharedTasks/{taskId}/subtasks/{subtaskId}": {
+      "schema": { "$ref": "#/entities/Subtask" },
+      "description": "Subtasks belonging to a shared delegated task"
+    },
+    "/sharedTasks/{taskId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/TaskComment" },
+      "description": "Comments on a shared delegated task"
+    },
+    "/sharedTasks/{taskId}/attachments/{attachmentId}": {
+      "schema": { "$ref": "#/entities/TaskAttachment" },
+      "description": "Attachments on a shared delegated task"
+    },
+    "/groups/{groupId}": {
+      "schema": { "$ref": "#/entities/WorkGroup" },
+      "description": "Work groups for collaborative planning"
+    },
+    "/groups/{groupId}/automationRules/{ruleId}": {
+      "schema": { "$ref": "#/entities/AutomationRule" },
+      "description": "Team no-code workflow automation rules"
+    },
+    "/groups/{groupId}/tags/{tagId}": {
+      "schema": { "$ref": "#/entities/TaskTag" },
+      "description": "Shared custom task tags/labels within a work group"
+    },
+    "/groups/{groupId}/gtdContexts/{contextId}": {
+      "schema": { "$ref": "#/entities/GtdContextItem" },
+      "description": "Shared customizable GTD contexts within a work group"
+    },
+    "/groupInvites/{inviteCode}": {
+      "schema": { "$ref": "#/entities/GroupInvite" },
+      "description": "Invite codes for joining work groups"
+    },
+    "/groups/{groupId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/GroupMember" },
+      "description": "Authoritative group membership and leader/member RBAC roles"
+    },
+    "/groups/{groupId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "Collaborative tasks within a work group"
+    },
+    "/groups/{groupId}/tasks/{taskId}/subtasks/{subtaskId}": {
+      "schema": { "$ref": "#/entities/Subtask" },
+      "description": "Assignable subtasks within a group task"
+    },
+    "/groups/{groupId}/tasks/{taskId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/TaskComment" },
+      "description": "Real-time comments on a group task"
+    },
+    "/groups/{groupId}/tasks/{taskId}/attachments/{attachmentId}": {
+      "schema": { "$ref": "#/entities/TaskAttachment" },
+      "description": "Files or links attached to a group task"
+    },
+    "/groups/{groupId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/GroupMessage" },
+      "description": "Real-time chat channel messages for a work group"
+    },
+    "/directChats/{chatId}": {
+      "schema": { "$ref": "#/entities/DirectChat" },
+      "description": "Two-user direct messaging threads"
+    },
+    "/directChats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/DirectMessage" },
+      "description": "Messages inside a two-user direct chat"
+    }
+  }
+}

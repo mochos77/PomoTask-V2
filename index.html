@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pomotask — Matriz de Eisenhower, Pomodoro y Planificador Colaborativo</title>
+    <meta name="description" content="Gestión inteligente de tareas con Matriz de Eisenhower, técnica Pomodoro, planificador estilo Monday (tabla, Kanban y calendario), grupos con roles, mensajería en tiempo real, Google Calendar, Gmail y asistente virtual de IA." />
+    <meta property="og:title" content="Pomotask — Productividad y Gestión de Equipos" />
+    <meta property="og:description" content="Organizá tareas por urgencia e importancia, enfocate con Pomodoro, sincronizá Google Calendar y colaborá en tiempo real." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/png" href="/assets/aistudio/PomoTask_Logo_19a2bca3.png" />
+    <link rel="apple-touch-icon" href="/assets/aistudio/PomoTask_Logo_19a2bca3.png" />
+    <meta property="og:image" content="/assets/aistudio/PomoTask_Logo_19a2bca3.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script>
+      (function () {
+        try {
+          var pref = localStorage.getItem('pomotask_theme') || 'system';
+          var isDark =
+            pref === 'dark' ||
+            (pref !== 'light' &&
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', isDark);
+          document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F7F5EE] dark:bg-[#111613] text-[#141B16] dark:text-[#F1F4F1] antialiased selection:bg-[#DCE5DC] dark:selection:bg-[#2A4232] selection:text-[#141B16] dark:selection:text-[#F1F4F1]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

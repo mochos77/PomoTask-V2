@@ -1,0 +1,7 @@
+{
+  "projectId": "demo-pomo",
+  "appId": "1:123456789:web:demo",
+  "apiKey": "demo-only",
+  "authDomain": "demo-pomo.firebaseapp.com",
+  "firestoreDatabaseId": "(default)"
+}
