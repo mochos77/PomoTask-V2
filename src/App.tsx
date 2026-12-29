@@ -1,3 +1,7 @@
+import { addDaysToDateKey } from './lib/recurrence';
+import { Sunrise, CircleCheckBig, ChevronDown, PanelLeft, X as CloseNav } from 'lucide-react';
+import { Today } from './components/Today';
+import './day.css';
 import { useBackNavigation, type NavTab } from './hooks/useBackNavigation';
 import { EisenhowerMatrixView, PomodoroView, MondayPlannerView, MessagingView, GroupsRolesView, AnalyticsHistoryView, AiAssistantView, GtdInboxView, AutomationsView } from './views';
 import { useGoogleCalendar } from './hooks/useGoogleCalendar';
@@ -176,12 +180,13 @@ import { ThemeSelector } from './components/ThemeSelector';
 import { useThemePreference } from './lib/theme';
 
 const NAV_ITEMS: Array<{ id: NavTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-  { id: 'analytics', label: 'Inicio y Estadísticas', icon: BarChart3 },
+  { id: 'today', label: 'Mi día', icon: Sunrise },
   { id: 'inbox', label: 'Bandeja GTD', icon: Inbox },
   { id: 'eisenhower', label: 'Matriz Eisenhower', icon: LayoutGrid },
   { id: 'planner', label: 'Planificador', icon: Kanban },
   { id: 'gcalendar', label: 'Google Calendar', icon: CalendarDays },
   { id: 'pomodoro', label: 'Pomodoro', icon: Timer },
+  { id: 'analytics', label: 'Estadísticas', icon: BarChart3 },
   { id: 'automations', label: 'Automatizaciones', icon: Workflow },
   { id: 'chat', label: 'Mensajería', icon: MessageSquare },
   { id: 'groups', label: 'Grupos y Roles', icon: Users },
@@ -212,7 +217,8 @@ export default function App() {
   const [settings, setSettings] = useState<UserPrivateSettings>(DEFAULT_SETTINGS);
   const [isGlobalAdmin, setIsGlobalAdmin] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<NavTab>('analytics');
+  const [dayOffset, setDayOffset] = useState(0);
+  const [activeTab, setActiveTab] = useState<NavTab>('today');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
 
@@ -978,7 +984,7 @@ export default function App() {
 
   useEffect(() => {
     if (activeTab === 'assistant' && !canUseAi) {
-      setActiveTab('analytics');
+      setActiveTab('today');
     }
   }, [activeTab, canUseAi]);
 
@@ -1302,6 +1308,7 @@ export default function App() {
 
     if (uid && emailVerified) {
       await recordPomodoroSession({
+        timeZone: activeTimeZone,
         userId: uid,
         task: pomoTask,
         durationMinutes: duration,
@@ -1335,7 +1342,7 @@ export default function App() {
         updatedAtMs: Date.now(),
       });
     }
-  }, [uid, emailVerified, pomoMode, pomoTask, pomoTaskId, getModeDurationMinutes, settings.pushEnabled, showToast]);
+  }, [uid, emailVerified, pomoMode, pomoTask, pomoTaskId, getModeDurationMinutes, settings.pushEnabled, activeTimeZone, showToast]);
 
   // Accurate wall-clock Pomodoro tick effect (unaffected by view changes or tab backgrounding)
   useEffect(() => {
@@ -2028,7 +2035,7 @@ export default function App() {
   };
 
   // Task operations
-  const handleQuickCreateTask = async (title: string, quadrant: EisenhowerQuadrant) => {
+  const handleQuickCreateTask = async (title: string, quadrant: EisenhowerQuadrant, dueDate = '') => {
     if (!uid) return;
     await createTaskItem({
       scope: currentScope,
@@ -2040,7 +2047,7 @@ export default function App() {
       title,
       description: '',
       quadrant,
-      dueDate: '',
+      dueDate,
       estimatedPomodoros: 2,
     });
   };
@@ -2685,7 +2692,8 @@ export default function App() {
     }
   };
 
-  const handleStartPomodoroForTask = (task: TaskItem) => {
+  const handleStartPomodoroForTask = (task: TaskItem) => startTaskTimer(task, false);
+  const startTaskTimer = (task: TaskItem, stay: boolean) => {
     const fullWorkSeconds = getModeDurationMinutes('work') * 60;
     const alreadyActiveForTask =
       pomoTaskId === task.id &&
@@ -2699,7 +2707,7 @@ export default function App() {
       }
       ensureTaskInProgress(task.id);
       setSelectedTaskId(null);
-      setActiveTab('pomodoro');
+      if (!stay) setActiveTab('pomodoro');
       return;
     }
 
@@ -2711,7 +2719,7 @@ export default function App() {
     setPomoRunning(true);
     ensureTaskInProgress(task.id);
     setSelectedTaskId(null);
-    setActiveTab('pomodoro');
+    if (!stay) setActiveTab('pomodoro');
   };
 
   const handleChangeTimeZone = async (nextTz: string) => {
@@ -2770,7 +2778,7 @@ export default function App() {
   };
 
   // Computed metrics for views
-  const todayKey = new Date().toISOString().slice(0, 10);
+  const todayKey = getZonedDateParts(new Date(), activeTimeZone).dateKey;
   const todaySessions = useMemo(
     () => pomodoroSessions.filter((s) => s.dateKey === todayKey),
     [pomodoroSessions, todayKey]
@@ -2798,6 +2806,17 @@ export default function App() {
       )
       .slice(0, 8);
   }, [tasks, globalSearchQuery]);
+
+  useEffect(() => {
+    const shortcut = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        const input = document.querySelector<HTMLInputElement>('#task-search');
+        if (input) { event.preventDefault(); input.focus(); }
+      }
+    };
+    window.addEventListener('keydown', shortcut);
+    return () => window.removeEventListener('keydown', shortcut);
+  }, []);
 
   // Loading auth gate
   if (isCheckingAuth) {
@@ -2886,106 +2905,24 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F5EE] dark:bg-[#111613] text-[#121814] dark:text-[#F1F4F1] flex">
-      {/* ==================== BOTANICAL SAGE SIDEBAR ==================== */}
-      <aside
-        className={`fixed inset-y-0 left-0 z-30 w-[272px] bg-[#EFF1EC] dark:bg-[#151B17] border-r border-[#DFE2D9] dark:border-[#28332C] flex flex-col transition-transform duration-200 ${
-          mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
-        } ${
-          desktopSidebarOpen
-            ? 'lg:static lg:translate-x-0'
-            : 'lg:fixed lg:-translate-x-full'
-        }`}
-      >
-        <div className="relative px-4 pt-4 pb-3.5 border-b border-[#E1E4DB] dark:border-[#28332C]">
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(false)}
-            className="lg:hidden absolute top-3 right-3 p-1.5 text-[#364038] dark:text-[#B9C5BB] hover:text-[#121814] dark:hover:text-[#FFFFFF] hover:bg-[#E4E7DF] dark:hover:bg-[#232E27] rounded-lg"
-            aria-label="Cerrar menú"
-          >
-            <X className="w-5 h-5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setDesktopSidebarOpen(false)}
-            className="hidden lg:inline-flex absolute top-3 right-3 p-1.5 text-[#3E4840] dark:text-[#B0BCB2] hover:text-[#121814] dark:hover:text-[#FFFFFF] hover:bg-[#E4E7DF] dark:hover:bg-[#232E27] rounded-lg transition-colors"
-            title="Ocultar menú lateral"
-            aria-label="Ocultar menú lateral"
-          >
-            <PanelLeftClose className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('analytics');
-              setMobileMenuOpen(false);
-            }}
-            className="w-full flex flex-col items-center text-center gap-1.5 group cursor-pointer"
-            title="Ir a Inicio y Estadísticas"
-          >
-            <img
-              src="/assets/aistudio/PomoTask_Logo_19a2bca3.png"
-              alt="Logo de PomoTask"
-              className="w-24 h-24 object-contain drop-shadow-[0_8px_18px_rgba(31,39,33,0.12)] transition-transform group-hover:scale-[1.03]"
-            />
-            <div>
-              <span className="font-display text-xl font-extrabold tracking-tight text-[#121814] dark:text-[#F1F4F1] block leading-tight">
-                PomoTask
-              </span>
-              <span className="text-xs font-semibold text-[#364038] dark:text-[#B9C5BB] block">
-                Colaboración &amp; Enfoque
-              </span>
-            </div>
-          </button>
-        </div>
-
-        {/* Workspace Switcher: All vs Personal vs Groups */}
-        <div className="px-4 py-3.5 border-b border-[#E1E4DB] dark:border-[#28332C] space-y-1.5">
-          <label htmlFor="workspace-switcher" className="block text-xs font-bold text-[#2E3830]">
-            Espacio de trabajo
-          </label>
-          <select
-            id="workspace-switcher"
-            value={workspaceMode}
-            onChange={(e) => setWorkspaceMode(e.target.value)}
-            className="w-full px-3 py-2 text-xs sm:text-sm font-semibold text-[#121814] dark:text-[#F1F4F1] bg-white/90 dark:bg-[#1C241F]/90 border border-[#D8DCD2] dark:border-[#324036] rounded-xl focus:outline-none focus:border-[#567A60]"
-          >
-            <option value="all">Todos los espacios (Personal + Grupos)</option>
-            <option value="personal">Espacio Personal</option>
-            {groupRefs.map((grp) => (
-              <option key={grp.groupId} value={grp.groupId}>
-                Grupo: {grp.groupName}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <nav className="flex-1 px-3 py-3.5 space-y-1 overflow-y-auto">
+    <div className="studio flex min-h-screen">
+      <aside className={`rail fixed inset-y-0 left-0 z-30 flex flex-col transition-transform ${mobileMenuOpen?'translate-x-0':'-translate-x-full'} ${desktopSidebarOpen?'lg:sticky lg:translate-x-0':'lg:fixed lg:-translate-x-full'}`}>
+        <div className="brand"><button onClick={()=>{setActiveTab('today');setMobileMenuOpen(false)}}><span><CircleCheckBig size={23} strokeWidth={2.6}/></span>PomoTask</button><button aria-label="Cerrar menú" className="lg:hidden" onClick={()=>setMobileMenuOpen(false)}><CloseNav size={20}/></button></div>
+        <div className="spaces"><select aria-label="Espacio de trabajo" value={workspaceMode} onChange={e=>setWorkspaceMode(e.target.value)}>
+        <option value="all">Todos los espacios</option><option value="personal">Espacio personal</option>
+        {groupRefs.map(g=><option key={g.groupId} value={g.groupId}>{g.groupName}</option>)}</select><ChevronDown size={15}/></div>
+        <nav>
           {visibleNavItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setActiveTab(item.id);
-                  setMobileMenuOpen(false);
-                  if (item.id === 'gcalendar' && googleToken && googleEvents.length === 0) {
-                    void handleRefreshGoogleEvents(new Date());
-                  }
-                }}
-                className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 text-sm rounded-xl transition-colors whitespace-nowrap ${
-                  active
-                    ? 'bg-[#DCE5DC] dark:bg-[#233529] text-[#1C3323] dark:text-[#D8EFE0] font-bold shadow-[inset_0_0_0_1px_rgba(86,122,96,0.24)]'
-                    : 'text-[#222B24] dark:text-[#DDE4DE] font-semibold hover:bg-[#E4E8DF] dark:hover:bg-[#202B24] hover:text-[#121814] dark:hover:text-[#FFFFFF]'
-                }`}
-              >
-                <span className="flex items-center gap-2.5 min-w-0">
-                  <Icon className={`w-4.5 h-4.5 shrink-0 ${active ? 'text-[#2B5237]' : 'text-[#364038] dark:text-[#B9C5BB]'}`} />
-                  <span className="truncate">{item.label}</span>
-                </span>
+              <React.Fragment key={item.id}>
+              {item.id==='today'&&<small>Organización</small>}
+              {item.id==='chat'&&<small>Equipo</small>}
+              <button aria-current={active?'page':undefined} onClick={()=>{
+                setActiveTab(item.id);setMobileMenuOpen(false);
+                if(item.id==='gcalendar'&&googleToken&&!googleEvents.length)void handleRefreshGoogleEvents(new Date());
+              }}><Icon className="size-[18px]"/><span>{item.label}</span>
                 {item.id === 'inbox' && inboxItems.length > 0 && (
                   <span
                     className={`font-mono text-xs font-bold tabular-nums px-2 py-0.5 rounded-full ${
@@ -3005,88 +2942,16 @@ export default function App() {
                     {todayBirthdayCount}
                   </span>
                 )}
-              </button>
+              </button></React.Fragment>
             );
           })}
         </nav>
-
-        {/* Theme Switcher: Light / Dark / System */}
-        <div className="px-4 py-3 border-t border-[#E1E4DB] dark:border-[#28332C] space-y-1.5">
-          <span className="block text-xs font-bold text-[#2E3830] dark:text-[#C5D1C7]">
-            Apariencia
-          </span>
-          <ThemeSelector
-            preference={themePreference}
-            onChange={setThemePreference}
-            className="w-full"
-          />
+        <div className="railtools">
+          <button onClick={()=>{setMobileMenuOpen(false);setTagManagerOpen(true)}}><Tag size={17}/>Etiquetas</button>
+          {googleToken?<span>Google conectado</span>:<button onClick={()=>void handleReconnectGoogle()}><CalendarDays size={17}/>Conectar Google</button>}
+          <ThemeSelector preference={themePreference} onChange={setThemePreference} compact/>
         </div>
-
-        {/* Google Workspace Connection Status */}
-        <div className="px-4 py-3 border-t border-[#E1E4DB] dark:border-[#28332C]">
-          {googleToken ? (
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#2B4E36] dark:text-[#9FD3AD]">
-              <span className="w-2 h-2 rounded-full bg-[#567A60] shrink-0" />
-              <span className="truncate">Calendar, Gmail y Drive activos</span>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => void handleReconnectGoogle()}
-              className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#1E2720] dark:text-[#E2E8E3] bg-white dark:bg-[#1C241F] border border-[#D8DCD2] dark:border-[#324036] hover:bg-[#FAF8F3] dark:hover:bg-[#232D27] rounded-xl transition-colors"
-            >
-              <Calendar className="w-4 h-4 text-[#567A60] dark:text-[#86BF96]" />
-              Conectar Google Workspace
-            </button>
-          )}
-        </div>
-
-        {/* Account footer */}
-        <div className="px-3.5 py-3 border-t border-[#DFE2D9] dark:border-[#28332C] bg-[#E8EBE4]/55 dark:bg-[#121814]/80 flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => setProfileModalOpen(true)}
-            title="Editar perfil, avatar o foto"
-            className="flex items-center gap-2.5 min-w-0 flex-1 p-1.5 -m-1.5 rounded-xl hover:bg-[#DFE4DA] dark:hover:bg-[#232E27] transition-colors text-left group"
-          >
-            <div className="relative shrink-0">
-              <UserAvatar
-                uid={user.uid}
-                name={currentUserName}
-                photoUrl={currentUserPhoto}
-                size="md"
-                className="ring-2 ring-white dark:ring-[#1C241F] group-hover:ring-[#567A60]/50 transition-all"
-              />
-              {pomoRunning && (
-                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#567A60] ring-2 ring-[#EFF1EC]" />
-              )}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold text-[#121814] dark:text-[#F1F4F1] truncate flex items-center gap-1">
-                <span className="truncate">{currentUserName}</span>
-                <Pencil className="w-3 h-3 text-[#3E4840] dark:text-[#B0BCB2] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
-              </p>
-              <p className="text-xs font-medium text-[#364038] dark:text-[#B9C5BB] truncate">
-                {pomoRunning
-                  ? 'En modo enfoque'
-                  : isGlobalAdmin
-                    ? 'Administrador'
-                    : currentGroupRole === 'leader'
-                      ? 'Jefe de grupo'
-                      : 'Miembro'}{' '}
-                · Perfil
-              </p>
-            </div>
-          </button>
-          <button
-            type="button"
-            onClick={() => void logoutAccount()}
-            title="Cerrar sesión"
-            className="p-2 text-[#364038] dark:text-[#B9C5BB] hover:text-[#121814] dark:hover:text-[#FFFFFF] hover:bg-[#DFE4DA] dark:hover:bg-[#232E27] rounded-xl transition-colors shrink-0"
-          >
-            <LogOut className="w-4 h-4" />
-          </button>
-        </div>
+        <div className="identity"><button title="Editar perfil" onClick={()=>{setMobileMenuOpen(false);setProfileModalOpen(true)}}><UserAvatar uid={user.uid} name={currentUserName} photoUrl={currentUserPhoto} size="sm"/><span>{currentUserName}<small>{pomoRunning?'En enfoque':'Mi perfil'}</small></span></button><button title="Cerrar sesión" onClick={()=>void logoutAccount()}><LogOut size={16}/></button></div>
       </aside>
 
       {/* Mobile backdrop */}
@@ -3099,101 +2964,14 @@ export default function App() {
 
       {/* ==================== MAIN SHELL ==================== */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-10 bg-[#FAF8F3]/95 dark:bg-[#171E1A]/95 backdrop-blur-sm border-b border-[#E4E0D5] dark:border-[#2C3730] px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-1.5 text-[#28312A] dark:text-[#D5DDD6] hover:bg-[#EFECE4] dark:hover:bg-[#2A362E] rounded-lg"
-              aria-label="Abrir navegación"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setDesktopSidebarOpen((o) => !o)}
-              className="hidden lg:inline-flex p-1.5 text-[#364038] dark:text-[#B9C5BB] hover:text-[#121814] dark:hover:text-[#FFFFFF] hover:bg-[#EFECE4] dark:hover:bg-[#2A362E] rounded-lg transition-colors"
-              title={desktopSidebarOpen ? 'Ocultar menú lateral' : 'Mostrar menú lateral'}
-              aria-label={desktopSidebarOpen ? 'Ocultar menú lateral' : 'Mostrar menú lateral'}
-            >
-              {desktopSidebarOpen ? (
-                <PanelLeftClose className="w-4 h-4" />
-              ) : (
-                <Menu className="w-5 h-5" />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('analytics')}
-              className={`items-center gap-2 shrink-0 pr-1.5 hover:opacity-90 transition-opacity ${
-                desktopSidebarOpen ? 'inline-flex lg:hidden' : 'inline-flex'
-              }`}
-              title="PomoTask · Ir al inicio"
-            >
-              <img
-                src="/assets/aistudio/PomoTask_Logo_19a2bca3.png"
-                alt="Logo de PomoTask"
-                className="w-11 h-11 sm:w-12 sm:h-12 object-contain shrink-0 drop-shadow-sm"
-              />
-              <span className="font-display text-base font-bold tracking-tight text-[#121814] dark:text-[#F1F4F1] hidden sm:inline">
-                PomoTask
-              </span>
-            </button>
-            <div className="text-sm sm:text-base text-[#3E4840] dark:text-[#B0BCB2] truncate flex items-center gap-2">
-              <span className="font-bold text-[#121814] dark:text-[#F1F4F1] truncate">{currentWorkspaceName}</span>
-              <span aria-hidden="true" className="text-[#7D857C]">/</span>
-              <span className="truncate font-semibold text-[#1E2720] dark:text-[#E2E8E3]">
-                {visibleNavItems.find((i) => i.id === activeTab)?.label}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            {/* Compact Focus Session Timer Pill */}
-            <div className="hidden md:flex items-center gap-2 pl-3 pr-1.5 py-1 bg-[#E9F0EA] dark:bg-[#1E2E24] border border-[#C8D9CB] dark:border-[#334D3C] rounded-xl text-xs">
-              <button
-                type="button"
-                onClick={() => {
-                  if (pomoTask) setSelectedTaskId(pomoTask.id);
-                  else setActiveTab('pomodoro');
-                }}
-                className="text-[#34593F] dark:text-[#9FD3AD] font-medium whitespace-nowrap flex items-center gap-1.5 hover:text-[#121814] dark:hover:text-[#FFFFFF]"
-                title={pomoTask ? `Tarea en foco: ${pomoTask.title}` : 'Abrir Estudio Pomodoro'}
-              >
-                {pomoRunning && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#567A60] animate-pulse shrink-0" />
-                )}
-                <span>
-                  {pomoTask ? (
-                    <span className="max-w-[130px] truncate inline-block align-bottom">
-                      {pomoTask.title}
-                    </span>
-                  ) : (
-                    'Sesión'
-                  )}{' '}
-                  ·{' '}
-                  <strong className="font-mono font-bold tabular-nums text-[#121814] dark:text-[#F1F4F1]">
-                    {String(Math.floor(pomoSecondsLeft / 60)).padStart(2, '0')}:
-                    {String(pomoSecondsLeft % 60).padStart(2, '0')}
-                  </strong>
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={togglePomodoroRun}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold bg-white dark:bg-[#1C241F] border border-[#D4E0D6] dark:border-[#334D3C] text-[#263B2D] dark:text-[#BFE3C8] hover:bg-[#FAF8F3] dark:hover:bg-[#232D27] rounded-lg transition-colors"
-                aria-label={pomoRunning ? 'Pausar Pomodoro' : 'Iniciar Pomodoro'}
-              >
-                {pomoRunning ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-                {pomoRunning ? 'Pausar' : 'Iniciar'}
-              </button>
-            </div>
-
+        <header className="topbar sticky top-0 z-10">
+          <button className="lg:hidden" aria-label="Abrir navegación" onClick={()=>setMobileMenuOpen(true)}><Menu size={21}/></button>
+          <button className="hidden lg:block" aria-label="Alternar menú lateral" onClick={()=>setDesktopSidebarOpen(v=>!v)}><PanelLeft size={19}/></button>
             {/* Global Task Quick Search */}
-            <div className="relative hidden xl:block w-56">
+            <div className="relative finder">
               <Search className="w-3.5 h-3.5 text-[#455047] dark:text-[#A8B5AA] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
-                type="search"
+                type="search" id="task-search"
                 value={globalSearchQuery}
                 onChange={(e) => setGlobalSearchQuery(e.target.value)}
                 onKeyDown={(e) => {
@@ -3203,6 +2981,7 @@ export default function App() {
                 aria-label="Buscar tareas"
                 className="w-full pl-8 pr-3 py-1.5 text-xs bg-white dark:bg-[#1C241F] border border-[#E4E0D5] dark:border-[#2C3730] rounded-xl text-[#121814] dark:text-[#F1F4F1] placeholder:text-[#455047] focus:outline-none focus:border-[#567A60]"
               />
+              {!globalSearchQuery&&<kbd>Ctrl K</kbd>}
               {globalSearchQuery.trim() && (
                 <div className="absolute left-0 right-0 mt-1.5 bg-white dark:bg-[#1C241F] border border-[#E4E0D5] dark:border-[#2C3730] rounded-xl shadow-xl overflow-hidden z-30">
                   {globalSearchMatches.length === 0 ? (
@@ -3233,40 +3012,9 @@ export default function App() {
               )}
             </div>
 
-            {/* Quick Tags Manager button */}
-            <button
-              type="button"
-              onClick={() => setTagManagerOpen(true)}
-              title="Crear, editar o eliminar etiquetas de tareas"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#1E2720] dark:text-[#E2E8E3] bg-white dark:bg-[#1C241F] border border-[#E4E0D5] dark:border-[#2C3730] rounded-xl hover:bg-[#EFECE4]/60 dark:hover:bg-[#2A362E] transition-colors whitespace-nowrap"
-            >
-              <Tag className="w-3.5 h-3.5 text-[#567A60] dark:text-[#86BF96]" />
-              Etiquetas
-              {tags.length > 0 && (
-                <span className="font-mono text-[11.5px] text-[#3E4840] dark:text-[#B0BCB2] tabular-nums">
-                  ({tags.length})
-                </span>
-              )}
-            </button>
-
-            {/* Quick Deep Work toggle */}
-            <button
-              type="button"
-              onClick={() => setDeepWorkActive(true)}
-              title="Activar Modo Enfoque / Deep Work"
-              className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#2E4836] dark:text-[#9FD3AD] bg-white dark:bg-[#1C241F] border border-[#E4E0D5] dark:border-[#2C3730] rounded-xl hover:bg-[#E9F0EA] dark:hover:bg-[#24382B] hover:border-[#C8D9CB] dark:hover:border-[#496D55] transition-colors whitespace-nowrap"
-            >
-              <Focus className="w-3.5 h-3.5 text-[#567A60] dark:text-[#86BF96]" />
-              Deep Work
-            </button>
-
-            {/* Theme Selector (Light / Dark / System) */}
-            <ThemeSelector
-              preference={themePreference}
-              onChange={setThemePreference}
-              compact
-            />
-
+          <div className="bar-actions">
+          {activeTab!=='today'&&<button className="mini-timer" onClick={togglePomodoroRun}><Timer size={16}/>{Math.floor(pomoSecondsLeft/60)}:{String(pomoSecondsLeft%60).padStart(2,'0')} {pomoRunning?'Pausar':'Iniciar'}</button>}
+          <button title="Modo enfoque" className="hidden sm:block" onClick={()=>setDeepWorkActive(true)}><Focus size={19}/></button>
             {/* Real-time Notifications Bell */}
             <div className="relative">
               <button
@@ -3370,38 +3118,15 @@ export default function App() {
               )}
             </div>
 
-            <button
-              type="button"
-              onClick={() => setProfileModalOpen(true)}
-              title="Personalizar mi perfil y avatar"
-              className="rounded-full ring-2 ring-[#E4E0D5] hover:ring-[#567A60] transition-all shrink-0"
-              aria-label="Personalizar perfil y avatar"
-            >
-              <UserAvatar
-                uid={user.uid}
-                name={currentUserName}
-                photoUrl={currentUserPhoto}
-                size="sm"
-              />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setCreateInitialDraft(null);
-                setCreateDefaultQuadrant('do');
-                setCreateDefaultDate('');
-                setCreateModalOpen(true);
-              }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#567A60] rounded-xl hover:bg-[#486851] transition-colors whitespace-nowrap shrink-0 shadow-sm"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Nueva tarea
-            </button>
+          <button className="primary" onClick={()=>{setCreateInitialDraft(null);setCreateDefaultQuadrant('do');setCreateDefaultDate(activeTab==='today'?addDaysToDateKey(todayKey,dayOffset):'');setCreateModalOpen(true)}}><Plus size={18}/>Nueva tarea</button>
           </div>
         </header>
 
         <main className="flex-1 p-5 lg:p-8 max-w-[1440px] w-full mx-auto">
+          {activeTab==='today' && <Today offset={dayOffset} setOffset={setDayOffset} tasks={tasks} today={todayKey} sessions={pomodoroSessions} work={settings.workMinutes||25} mode={pomoMode} seconds={pomoSecondsLeft} running={pomoRunning} current={pomoTask}
+            select={handleSelectActivePomoTask} change={handleChangePomoMode} toggle={togglePomodoroRun} reset={handleResetPomo} expand={()=>setDeepWorkActive(true)}
+            open={setSelectedTaskId} create={(title,day)=>handleQuickCreateTask(title,'do',day)} complete={async t=>{await handleUpdateTask(t,{status:t.status==='completed'?'pending':'completed'})}}
+            start={t=>{if(pomoTaskId===t.id&&pomoRunning&&pomoMode==='work')togglePomodoroRun();else startTaskTimer(t,true)}} stats={()=>setActiveTab('analytics')} alert={showToast}/>}
           {activeTab === 'inbox' && (
             <GtdInboxView
               inboxItems={inboxItems}

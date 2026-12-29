@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 export type NavTab =
+  | 'today'
   | 'inbox'
   | 'eisenhower'
   | 'planner'
@@ -93,9 +94,9 @@ export function useBackNavigation(
         pushGuardState();
         return;
       }
-      if (snap.activeTab !== 'analytics') {
+      if (snap.activeTab !== 'today') {
         isNavigatingBackTabRef.current = true;
-        setActiveTab('analytics');
+        setActiveTab('today');
         pushGuardState();
         return;
       }

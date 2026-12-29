@@ -39,7 +39,7 @@ import {
   isActiveRecurrence,
   sanitizeRecurrence,
 } from './recurrence';
-import { DEFAULT_TIMEZONE, isValidTimeZone, sanitizeStartTime } from './timeUtils';
+import { DEFAULT_TIMEZONE, getZonedDateParts, isValidTimeZone, sanitizeStartTime } from './timeUtils';
 
 export const COLLABORATOR_ID_PREFIX = 'col_';
 
@@ -2756,13 +2756,14 @@ export async function deleteAttachmentFromTask(task: TaskItem, attachmentId: str
 }
 
 export async function recordPomodoroSession(params: {
+  timeZone?: string;
   userId: string;
   task: TaskItem | null;
   durationMinutes: number;
   mode: PomodoroMode;
 }): Promise<void> {
   const sessionId = generateId('pomo');
-  const todayKey = new Date().toISOString().slice(0, 10);
+  const todayKey = getZonedDateParts(new Date(), params.timeZone).dateKey;
   const path = `users/${params.userId}/pomodoroSessions/${sessionId}`;
 
   try {
