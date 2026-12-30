@@ -1,3 +1,4 @@
+import { VisualTheme } from './components/VisualTheme';
 import {Pastel} from './components/Pastel';
 import {Folder,ChartNoAxesGantt,CalendarRange} from 'lucide-react';
 import { addDaysToDateKey } from './lib/recurrence';
@@ -2921,6 +2922,7 @@ export default function App() {
         <div className="spaces"><select aria-label="Espacio de trabajo" value={workspaceMode} onChange={e=>setWorkspaceMode(e.target.value)}>
         <option value="all">Todos los espacios</option><option value="personal">Espacio personal</option>
         {groupRefs.map(g=><option key={g.groupId} value={g.groupId}>{g.groupName}</option>)}</select><ChevronDown size={15}/></div>
+        <VisualTheme key={user.uid} uid={user.uid} />
         <nav>
           {visibleNavItems.map((item) => {
             if(activeTab==='board' && item.id==='today' && !moreViews)
