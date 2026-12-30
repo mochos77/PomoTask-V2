@@ -8,6 +8,7 @@ import './day.css';
 import './pastel.css';
 import './editorial.css';
 import './submarino.css';
+import './aurora.css';
 import { useBackNavigation, type NavTab } from './hooks/useBackNavigation';
 import { EisenhowerMatrixView, PomodoroView, MondayPlannerView, MessagingView, GroupsRolesView, AnalyticsHistoryView, AiAssistantView, GtdInboxView, AutomationsView } from './views';
 import { useGoogleCalendar } from './hooks/useGoogleCalendar';
