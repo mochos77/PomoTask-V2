@@ -3146,7 +3146,7 @@ export default function App() {
         </header>
 
         <main className="flex-1 p-5 lg:p-8 max-w-[1440px] w-full mx-auto">
-          {(board||activeTab==='timeline'||activeTab==='timebox')&&<Pastel key={activeTab+workspaceMode} view={activeTab} tasks={tasks} tags={tags} today={todayKey} title={currentWorkspaceName} work={settings.workMinutes||25} seconds={pomoSecondsLeft} running={pomoRunning} cycle={cycle} mode={pomoMode}
+          {(board||activeTab==='timeline'||activeTab==='timebox')&&<Pastel key={activeTab+workspaceMode} view={activeTab} tasks={tasks} tags={tags} today={todayKey} title={currentWorkspaceName} totalSeconds={getModeDurationMinutes(pomoMode)*60} work={settings.workMinutes||25} seconds={pomoSecondsLeft} running={pomoRunning} cycle={cycle} mode={pomoMode}
             go={setActiveTab} focus={()=>setDeepWorkActive(true)} pause={togglePomodoroRun} rest={()=>handleChangePomoMode('short_break')} open={setSelectedTaskId} create={openNew} quick={t=>handleQuickCreateTask(t,'do',todayKey)} update={async(t,status)=>{await handleUpdateTask(t,{status})}} notify={showToast} photo={uid=>avatarMap[uid]?.photoUrl}/>}
           {activeTab==='today' && <Today offset={dayOffset} setOffset={setDayOffset} tasks={tasks} today={todayKey} sessions={pomodoroSessions} work={settings.workMinutes||25} mode={pomoMode} seconds={pomoSecondsLeft} running={pomoRunning} current={pomoTask}
             select={handleSelectActivePomoTask} change={handleChangePomoMode} toggle={togglePomodoroRun} reset={handleResetPomo} expand={()=>setDeepWorkActive(true)}

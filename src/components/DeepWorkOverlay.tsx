@@ -210,6 +210,7 @@ export const DeepWorkOverlay: React.FC<DeepWorkOverlayProps> = ({
                 transform="rotate(-90 140 140)"
                 pathLength="100"
                 strokeDasharray="100"
+                style={{ '--remaining-offset': progress * 100 } as React.CSSProperties}
                 strokeDashoffset={
                   progress === 0 && !isRunning ? 58 : 100 * (1 - progress)
                 }

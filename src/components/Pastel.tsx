@@ -1,3 +1,5 @@
+import { createPortal } from 'react-dom';
+import { GripVertical } from 'lucide-react';
 import { useState } from 'react';
 import {
   Activity,
@@ -36,6 +38,7 @@ type Props = {
   title: string;
   work: number;
   seconds: number;
+  totalSeconds: number;
   running: boolean;
   cycle: number;
   mode: string;
@@ -111,6 +114,18 @@ export function Pastel(p: Props) {
   const [owner, setOwner] = useState('');
   const [menu, setMenu] = useState(false);
   const [drag, setDrag] = useState('');
+  const [completedId, setCompletedId] = useState('');
+  const [touchId, setTouchId] = useState('');
+  const [target, setTarget] = useState(-1);
+  const clearDrag = () => {
+    setDrag('');
+    setTouchId('');
+    setTarget(-1);
+  };
+  const dropIndex = (event: React.PointerEvent) => {
+    const zone = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-aurora-zone]');
+    return Number(zone?.getAttribute('data-aurora-zone') ?? -1);
+  };
   const all = p.tasks.filter((t) => t.status !== 'archived');
   const people = [...new Map(all.map((t) => [t.assigneeId, t])).values()];
   const tasks = all.filter((t) => !owner || t.assigneeId === owner);
@@ -159,10 +174,14 @@ export function Pastel(p: Props) {
     );
   if (p.view === 'timebox') return <Timebox {...p} tasks={all} />;
   const move = (t: TaskItem, i: number) => {
-    if (lane(t) !== i)
-      void p
-        .update(t, (['pending', 'in_progress', 'completed'] as const)[i])
-        .catch(() => p.notify('No se pudo cambiar el estado.'));
+    if (lane(t) === i) return;
+    setCompletedId(i === 2 ? t.id : '');
+    void p
+      .update(t, (['pending', 'in_progress', 'completed'] as const)[i])
+      .catch(() => {
+        setCompletedId('');
+        p.notify('No se pudo cambiar el estado.');
+      });
   };
   return (
     <div className="projects">
@@ -236,6 +255,14 @@ export function Pastel(p: Props) {
             {p.cycle} de 4
           </p>
           <div className="littleRing">
+            <svg className="auroraRing" viewBox="0 0 100 100" aria-hidden="true">
+              <defs><linearGradient id="miniPaint" x2="0" y2="1">
+                <stop stopColor="#78d9b4"/><stop offset=".55" stopColor="#89cedd"/><stop offset="1" stopColor="#b99ce8"/>
+              </linearGradient></defs>
+              <circle cx="50" cy="50" r="46" fill="none" stroke="url(#miniPaint)" strokeWidth="8"
+                transform="rotate(-90 50 50)" pathLength="100" strokeDasharray="100"
+                strokeDashoffset={100 * (1 - Math.min(1, Math.max(0, p.seconds / Math.max(1, p.totalSeconds))))}/>
+            </svg>
             <button
               onClick={p.pause}
               aria-label={p.running ? 'Pausar' : 'Iniciar'}
@@ -261,18 +288,32 @@ export function Pastel(p: Props) {
           </footer>
         </section>
       </div>
+      {touchId && createPortal(
+        <div className="auroraDock" aria-hidden="true">
+          {states.map((state, index) => (
+            <div key={state} data-aurora-zone={index} data-over={index === target}>{state}</div>
+          ))}
+        </div>, document.body
+      )}
       <div className="lanes">
         {states.map((state, i) => {
           const rows = tasks.filter((t) => lane(t) === i);
           return (
             <section
               key={state}
-              onDragOver={(e) => e.preventDefault()}
+              data-over={target === i}
+              onDragOver={(e) => {
+                e.preventDefault();
+                if (drag) setTarget(i);
+              }}
+              onDragLeave={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node)) setTarget(-1);
+              }}
               onDrop={(e) => {
                 e.preventDefault();
                 const t = tasks.find((t) => t.id === drag);
                 if (t) move(t, i);
-                setDrag('');
+                clearDrag();
               }}
             >
               <h2>
@@ -283,10 +324,35 @@ export function Pastel(p: Props) {
                 <article
                   draggable
                   onDragStart={() => setDrag(t.id)}
-                  onDragEnd={() => setDrag('')}
+                  onDragEnd={clearDrag}
+                  data-completed={i === 2 && completedId === t.id}
+                  onAnimationEnd={(e) => {
+                    if (e.animationName === 'aurora-complete') setCompletedId(id => id === t.id ? '' : id);
+                  }}
+                  data-moving={drag === t.id || touchId === t.id}
                   key={t.id}
                   className={i === 1 ? 'inwork' : ''}
                 >
+                  <span className="auroraGrip" aria-hidden="true"
+                    onPointerDown={(e) => {
+                      if (!e.isPrimary || e.pointerType === 'mouse') return;
+                      e.preventDefault();
+                      e.currentTarget.setPointerCapture(e.pointerId);
+                      setTouchId(t.id);
+                    }}
+                    onPointerMove={(e) => {
+                      if (e.currentTarget.hasPointerCapture(e.pointerId)) setTarget(dropIndex(e));
+                    }}
+                    onPointerUp={(e) => {
+                      if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+                      const index = dropIndex(e);
+                      clearDrag();
+                      if (index >= 0 && index === target) move(t, index);
+                    }}
+                    onLostPointerCapture={clearDrag}
+                    onPointerCancel={clearDrag}>
+                    <GripVertical size={18} />
+                  </span>
                   <button className="cardtitle" onClick={() => p.open(t.id)}>
                     {i === 2 && <Check />}
                     {t.title}

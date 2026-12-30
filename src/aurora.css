@@ -1,63 +1,269 @@
 /* The moving layer only changes opacity. Text stays on a stable surface. */
 html[data-design="aurora"] {
-  & .studio, & .signin {position:relative; isolation:isolate}
-  & :is(.studio,.signin,.zen,.taskPage) {
+  & .studio,
+  & .signin {
+    position: relative;
+    isolation: isolate;
+  }
+  & :is(.studio, .signin, .zen, .taskPage) {
     background:
-      radial-gradient(ellipse at 8% 14%,#dfd4ff 0,transparent 48%),
-      radial-gradient(ellipse at 98% 4%,#ffe2ce 0,transparent 43%),
-      radial-gradient(ellipse at 70% 100%,#baf0e4 0,transparent 55%),
-      #f6f8ff;
+      radial-gradient(ellipse at 8% 14%, #dfd4ff 0, transparent 48%),
+      radial-gradient(ellipse at 98% 4%, #ffe2ce 0, transparent 43%),
+      radial-gradient(ellipse at 70% 100%, #baf0e4 0, transparent 55%), #f6f8ff;
   }
-  & :is(.studio,.signin,.zen,.taskPage)::before {
-    content:"";
-    position:absolute;
-    inset:0;
-    pointer-events:none;
-    z-index:-1;
-    opacity:.45;
+  & :is(.studio, .signin, .zen, .taskPage)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0.45;
     background:
-      radial-gradient(ellipse at 14% 78%,#ffdaca,transparent 51%),
-      radial-gradient(ellipse at 72% 14%,#c3f5ed,transparent 48%),
-      radial-gradient(ellipse at 96% 73%,#dacfff,transparent 54%),
-      #e0f0ff;
+      radial-gradient(ellipse at 14% 78%, #ffdaca, transparent 51%),
+      radial-gradient(ellipse at 72% 14%, #c3f5ed, transparent 48%),
+      radial-gradient(ellipse at 96% 73%, #dacfff, transparent 54%), #e0f0ff;
   }
-  & .signin>section:first-child {background:#fff2}
-  & .studio .rail {background:linear-gradient(160deg,#f6ffface,#fff8f2cc)}
-  & .lanes>section {background:linear-gradient(140deg,#fff5eab8,#e8e1ff75)}
-  & .lanes>section:nth-child(2){background:linear-gradient(140deg,#ffe7dbbb,#f5fff88c)}
-  & .lanes>section:last-child{background:linear-gradient(140deg,#defcedb8,#d5ebff8c)}
-  & :is(.lanes>section,.focusTile,.lanes article,.boxes article,.boxes>section,.zenTask,.ambient,.authBox,.tlscroll,.headerTimer){
-    border:1px solid #ffffffdc;
-    box-shadow:inset 0 1px 2px #fffe,0 1px 2px #28376114,0 9px 25px #4c638414;
+  & .signin > section:first-child {
+    background: #fff2;
   }
-  & :is(.lanes article,.boxes article,.zenTask,.ambient,.headerTimer){
-    background:linear-gradient(125deg,#ffffffdc,#ffffff8f);
+  & .studio .rail {
+    background: linear-gradient(160deg, #f6ffface, #fff8f2cc);
   }
-  & :is(.focusTile,.boxes>section,.authBox,.tlscroll,.zenTask,.ambient){
-    -webkit-backdrop-filter:blur(12px) saturate(125%);
-    backdrop-filter:blur(12px) saturate(125%);
+  & .lanes > section {
+    background: linear-gradient(140deg, #fff5eab8, #e8e1ff75);
   }
-  & .focusTile{background:linear-gradient(125deg,#f6edffb8,#ecfffb94)}
-  & .boxes>section{background:#ffffff8f}
-  & .lanes article:hover,& .boxes article:hover{border-color:#92cfc9}
-  & :is(.dial,.littleRing,.pomo-clock,.headerTimer){
-    box-shadow:0 8px 26px #495d8221,0 0 22px #80dece77;
+  & .lanes > section:nth-child(2) {
+    background: linear-gradient(140deg, #ffe7dbbb, #f5fff88c);
   }
-  @media(prefers-reduced-motion:no-preference){
-    & :is(.studio,.signin,.zen,.taskPage)::before{
-      animation:aurora-tide 8s ease-in-out -2s infinite alternate;
+  & .lanes > section:last-child {
+    background: linear-gradient(140deg, #defcedb8, #d5ebff8c);
+  }
+  &
+    :is(
+      .lanes > section,
+      .focusTile,
+      .lanes article,
+      .boxes article,
+      .boxes > section,
+      .zenTask,
+      .ambient,
+      .authBox,
+      .tlscroll,
+      .headerTimer
+    ) {
+    border: 1px solid #ffffffdc;
+    box-shadow:
+      inset 0 1px 2px #fffe,
+      0 1px 2px #28376114,
+      0 9px 25px #4c638414;
+  }
+  & :is(.lanes article, .boxes article, .zenTask, .ambient, .headerTimer) {
+    background: linear-gradient(125deg, #ffffffdc, #ffffff8f);
+  }
+  & :is(.focusTile, .boxes > section, .authBox, .tlscroll, .zenTask, .ambient) {
+    -webkit-backdrop-filter: blur(12px) saturate(125%);
+    backdrop-filter: blur(12px) saturate(125%);
+  }
+  & .focusTile {
+    background: linear-gradient(125deg, #f6edffb8, #ecfffb94);
+  }
+  & .boxes > section {
+    background: #ffffff8f;
+  }
+  & .lanes article:hover,
+  & .boxes article:hover {
+    border-color: #92cfc9;
+  }
+  & :is(.dial, .littleRing, .pomo-clock, .headerTimer) {
+    box-shadow:
+      0 8px 26px #495d8221,
+      0 0 22px #80dece77;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & :is(.studio, .signin, .zen, .taskPage)::before {
+      animation: aurora-tide 8s ease-in-out -2s infinite alternate;
     }
-    & :is(.dial,.littleRing,.pomo-clock,.headerTimer){
-      animation:aurora-breathe 5s ease-in-out infinite;
+    & :is(.dial, .littleRing, .pomo-clock, .headerTimer) {
+      animation: aurora-breathe 5s ease-in-out infinite;
     }
-    & .studio:has(.zen,.taskPage)::before,
-    & .studio:has(.zen,.taskPage) :is(.littleRing,.headerTimer,.pomo-clock){
-      animation-play-state:paused;
+    & .studio:has(.zen, .taskPage)::before,
+    & .studio:has(.zen, .taskPage) :is(.littleRing, .headerTimer, .pomo-clock) {
+      animation-play-state: paused;
     }
   }
 }
-@keyframes aurora-tide{from{opacity:.04}to{opacity:.94}}
-@keyframes aurora-breathe{
-  0%,100%{box-shadow:0 8px 26px #495d8221,0 0 10px #88dcca66,0 0 3px #b292f055}
-  50%{box-shadow:0 8px 26px #495d8221,0 0 28px 6px #69e3cfa8,0 0 44px 9px #af92ed75}
+@keyframes aurora-tide {
+  from {
+    opacity: 0.04;
+  }
+  to {
+    opacity: 0.94;
+  }
+}
+@keyframes aurora-breathe {
+  0%,
+  100% {
+    box-shadow:
+      0 8px 26px #495d8221,
+      0 0 10px #88dcca66,
+      0 0 3px #b292f055;
+  }
+  50% {
+    box-shadow:
+      0 8px 26px #495d8221,
+      0 0 28px 6px #69e3cfa8,
+      0 0 44px 9px #af92ed75;
+  }
+}
+
+.auroraGrip,
+.auroraRing,
+.auroraDock {
+  display: none;
+}
+html[data-design="aurora"] {
+  & .littleRing {
+    background: #dce5f0;
+  }
+  & .littleRing > .auroraRing {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  & :is(.dial, .pomo-clock) circle[stroke-dashoffset] {
+    stroke-dashoffset: var(--remaining-offset);
+  }
+  & .pomo-clock circle[stroke-dashoffset] {
+    stroke: #66c8b3;
+  }
+  & .lanes section[data-over="true"],
+  & .auroraDock [data-over="true"] {
+    background: #d7faf0;
+    box-shadow:
+      inset 0 0 0 2px #50b9ac,
+      0 3px 22px #62c9c45c;
+  }
+  & .lanes article[data-moving="true"] {
+    opacity: 0.64;
+    border: 1px dashed #417f85;
+  }
+  & .auroraDock {
+    display: flex;
+    position: fixed;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    left: 3%;
+    width: 94%;
+    padding: 7px;
+    gap: 5px;
+    border-radius: 18px;
+    background: #fffffff5;
+    box-shadow: 0 4px 32px #35366b40;
+    z-index: 10000;
+    color: #243451;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  & .auroraDock > div {
+    flex: 1;
+    text-align: center;
+    background: #eeecff;
+    padding: 20px 0;
+    border-radius: 13px;
+  }
+  @media (any-pointer: coarse) {
+    & .auroraGrip {
+      display: grid;
+      place-items: center;
+      float: right;
+      position: relative;
+      z-index: 1;
+      width: 38px;
+      height: 40px;
+      margin: -8px -7px 0 0;
+      touch-action: none;
+      user-select: none;
+      color: #57758a;
+    }
+    & .lanes .cardtitle {
+      width: calc(100% - 32px);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & :is(.dial, .littleRing, .pomo-clock) circle[stroke-dashoffset] {
+      transition: stroke-dashoffset 0.95s linear;
+    }
+    & :is(.studio main > div, .zenCenter, .taskPage) {
+      animation: aurora-enter 0.27s ease-out;
+    }
+    & :is(.lanes, .boxes) article {
+      transition:
+        scale 0.16s,
+        translate 0.2s,
+        opacity 0.18s,
+        box-shadow 0.2s;
+    }
+    & :is(.lanes, .boxes) article:active {
+      scale: 0.978;
+    }
+    & .lanes section,
+    & .auroraDock > div {
+      transition:
+        box-shadow 0.18s,
+        background-color 0.18s;
+    }
+    & .lanes article {
+      animation: aurora-enter 0.25s ease-out;
+    }
+    & .lanes article[data-completed=true] {
+      animation: aurora-complete 0.65s ease-out;
+    }
+    & .lanes article[data-completed=true] .cardtitle svg {
+      animation: aurora-check 0.45s ease-out;
+    }
+    & .lanes article[data-moving="true"] {
+      scale: 0.96;
+      rotate: -1deg;
+    }
+    @media (hover: hover) {
+      & :is(.lanes, .boxes) article:hover {
+        translate: 0 -3px;
+        box-shadow: 0 8px 20px #807bb52e;
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & :is(.dial, .littleRing, .pomo-clock) circle,
+    & :is(.lanes, .boxes) article {
+      transition: none;
+    }
+  }
+}
+@keyframes aurora-enter {
+  from {
+    opacity: 0;
+    translate: 0 7px;
+  }
+}
+@keyframes aurora-complete {
+  0% {
+    scale: 0.97;
+  }
+  40% {
+    scale: 1.013;
+    box-shadow:
+      0 0 0 2px #76d8bd,
+      0 5px 22px #8be9d29c;
+  }
+}
+@keyframes aurora-check {
+  0% {
+    scale: 0;
+    rotate: -30deg;
+  }
+  65% {
+    scale: 1.3;
+  }
 }

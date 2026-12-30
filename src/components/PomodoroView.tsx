@@ -246,6 +246,7 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
                 strokeLinecap="round"
                 fill="none"
                 strokeDasharray={circumference}
+                style={{ '--remaining-offset': progress * circumference } as React.CSSProperties}
                 strokeDashoffset={dashOffset}
                 className="transition-all duration-300"
               />
