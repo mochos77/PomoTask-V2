@@ -1,0 +1,37 @@
+# Use only public Firebase web settings as substitutions.
+options:
+  logging: CLOUD_LOGGING_ONLY
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --build-arg
+      - POMO_PROJECT_ID=$PROJECT_ID
+      - --build-arg
+      - POMO_DATABASE_ID=${_DATABASE_ID}
+      - --build-arg
+      - POMO_AUTH_DOMAIN=${_AUTH_DOMAIN}
+      - --build-arg
+      - POMO_WEB_API_KEY=${_WEB_API_KEY}
+      - --build-arg
+      - POMO_APP_ID=${_APP_ID}
+      - -t
+      - us-west1-docker.pkg.dev/$PROJECT_ID/pomotask-v2/web:$BUILD_ID
+      - .
+  - name: gcr.io/cloud-builders/docker
+    args: [push, 'us-west1-docker.pkg.dev/$PROJECT_ID/pomotask-v2/web:$BUILD_ID']
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - pomotask-v2
+      - --image=us-west1-docker.pkg.dev/$PROJECT_ID/pomotask-v2/web:$BUILD_ID
+      - --region=us-west1
+      - --project=$PROJECT_ID
+      - --service-account=pomotask-web@$PROJECT_ID.iam.gserviceaccount.com
+      - --port=8080
+      - --min-instances=0
+      - --max-instances=2
+      - --update-env-vars=POMO_PROJECT_ID=$PROJECT_ID,POMO_DATABASE_ID=${_DATABASE_ID}
+      - --quiet

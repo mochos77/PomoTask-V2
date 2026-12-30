@@ -46,3 +46,11 @@ Los cinco valores web quedan visibles en el cliente. No uses claves privadas ni 
 ## Validación y reversión
 
 Comprobá que la portada cargue y que una petición POST sin sesión a /api/ai/workflow devuelva 401. Con cuentas de prueba verificá acceso, creación, reasignación, recarga y aislamiento de datos. Revisá temas y navegación móvil. Probá las integraciones habilitadas. Si algo falla, restaurá la revisión anterior del servicio junto con sus variables y comprobá /target.json. No reviertas datos ni reglas como parte de ese cambio.
+
+## Cloud Run con Cloud Build
+
+El archivo cloudbuild.yaml supone que Firebase y Cloud Run comparten proyecto. Antes de ejecutar verificá el destino y la facturación. Habilitá Cloud Build, Cloud Run y Artifact Registry. Creá el repositorio Docker pomotask-v2 en us-west1 y la identidad de ejecución pomotask-web sin permisos de administración. Usá una identidad de compilación con escritura en ese repositorio, escritura de logs, despliegue en Cloud Run y capacidad de actuar como pomotask-web.
+
+Conectá el repositorio en Cloud Build y seleccioná cloudbuild.yaml. Usá las sustituciones _DATABASE_ID, _AUTH_DOMAIN, _WEB_API_KEY y _APP_ID de la app web del proyecto. PROJECT_ID lo aporta Cloud Build. No uses secretos como argumentos de Docker. El límite de dos instancias por revisión no garantiza un tope de gasto.
+
+Ejecutá primero manualmente sobre main. El despliegue conserva la política de acceso del servicio. Revisá la URL, autorizá el dominio en Firebase Auth y verificá reglas y acceso antes de permitir tráfico público. Para automatizar actualizaciones posteriores usá exclusivamente pushes a ^main$ con revisión protegida. No habilites despliegues desde pull requests externos.
