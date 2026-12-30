@@ -1,3 +1,4 @@
+import { WheelField } from './WheelField';
 import React, { useState } from 'react';
 import {
   Play,
@@ -166,34 +167,34 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
         >
           <div className="space-y-1">
             <label className="block text-xs font-semibold text-[#1E2720] dark:text-[#E2E8E3]">Enfoque (min)</label>
-            <input
+            <WheelField label="Enfoque (min)"
               type="number"
               min={1}
               max={120}
               value={workMin}
-              onChange={(e) => setWorkMin(Number(e.target.value))}
+              onChange={(next) => setWorkMin(next)}
               className="w-28 px-3 py-1.5 text-sm font-mono tabular-nums bg-[#FAF8F3] dark:bg-[#171E1A] border border-[#DDD8CA] dark:border-[#344139] rounded-xl focus:outline-none focus:border-[#567A60]"
             />
           </div>
           <div className="space-y-1">
             <label className="block text-xs font-semibold text-[#1E2720] dark:text-[#E2E8E3]">Descanso corto (min)</label>
-            <input
+            <WheelField label="Descanso corto (min)"
               type="number"
               min={1}
               max={60}
               value={shortMin}
-              onChange={(e) => setShortMin(Number(e.target.value))}
+              onChange={(next) => setShortMin(next)}
               className="w-28 px-3 py-1.5 text-sm font-mono tabular-nums bg-[#FAF8F3] dark:bg-[#171E1A] border border-[#DDD8CA] dark:border-[#344139] rounded-xl focus:outline-none focus:border-[#567A60]"
             />
           </div>
           <div className="space-y-1">
             <label className="block text-xs font-semibold text-[#1E2720] dark:text-[#E2E8E3]">Descanso largo (min)</label>
-            <input
+            <WheelField label="Descanso largo (min)"
               type="number"
               min={1}
               max={90}
               value={longMin}
-              onChange={(e) => setLongMin(Number(e.target.value))}
+              onChange={(next) => setLongMin(next)}
               className="w-28 px-3 py-1.5 text-sm font-mono tabular-nums bg-[#FAF8F3] dark:bg-[#171E1A] border border-[#DDD8CA] dark:border-[#344139] rounded-xl focus:outline-none focus:border-[#567A60]"
             />
           </div>

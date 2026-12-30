@@ -1,3 +1,4 @@
+import { WheelField } from './WheelField';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Calendar as CalendarIcon,
@@ -1265,22 +1266,22 @@ export const GoogleCalendarView: React.FC<GoogleCalendarViewProps> = ({
           </div>
           <div className="md:col-span-1 space-y-1">
             <label className="block text-xs font-medium text-[#4D574F] dark:text-[#B4C0B6]">Inicio</label>
-            <input
+            <WheelField clearable={false} label="Hora de inicio"
               type="time"
               value={evStartTime}
-              onChange={(e) => setEvStartTime(e.target.value)}
+              onChange={(next) => setEvStartTime(next)}
               className="w-full px-2 py-2 text-xs font-mono bg-[#FAF8F3] dark:bg-[#171E1A] border border-[#E4E0D5] dark:border-[#2C3730] rounded-xl text-[#121814] dark:text-[#F1F4F1]"
             />
           </div>
           <div className="md:col-span-2 space-y-1">
             <label className="block text-xs font-medium text-[#4D574F] dark:text-[#B4C0B6]">Duración (min)</label>
-            <input
+            <WheelField label="Duración (min)"
               type="number"
               min={15}
               max={480}
               step={5}
               value={evDuration}
-              onChange={(e) => setEvDuration(Number(e.target.value))}
+              onChange={(next) => setEvDuration(next)}
               className="w-full px-3 py-2 text-xs font-mono bg-[#FAF8F3] dark:bg-[#171E1A] border border-[#E4E0D5] dark:border-[#2C3730] rounded-xl text-[#121814] dark:text-[#F1F4F1]"
             />
           </div>
@@ -1759,10 +1760,10 @@ export const GoogleCalendarView: React.FC<GoogleCalendarViewProps> = ({
             </div>
             <div className="space-y-1">
               <label className="block text-xs font-medium text-[#364038] dark:text-[#B9C5BB]">Hora inicio</label>
-              <input
+              <WheelField clearable={false} label="Hora del bloque"
                 type="time"
                 value={blockTime}
-                onChange={(e) => setBlockTime(e.target.value)}
+                onChange={(next) => setBlockTime(next)}
                 className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#FAF8F3] dark:bg-[#171E1A] border border-[#E4E0D5] dark:border-[#2C3730] rounded-xl text-[#121814] dark:text-[#F1F4F1]"
               />
             </div>

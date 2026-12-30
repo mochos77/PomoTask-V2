@@ -1,0 +1,150 @@
+.time-wheel {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: flex;
+  max-width: 100%;
+  user-select: none;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 6px 12px;
+  font-family: inherit;
+  letter-spacing: -0.035em;
+  font-weight: 520;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-shadow:
+    inset 0 0 0 1px light-dark(#0001, transparent),
+    0 6px 20px #0001;
+}
+.tw-selection {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 8px;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px #0001;
+}
+.tw-colon {
+  position: relative;
+  padding-bottom: 3px;
+  opacity: 0.6;
+}
+.tw-column {
+  position: relative;
+  height: 100%;
+  min-width: 0;
+  flex: 1;
+  touch-action: none;
+  cursor: grab;
+  overflow: hidden;
+  border-radius: 14px;
+  -webkit-tap-highlight-color: transparent;
+}
+.tw-column:active {
+  cursor: grabbing;
+}
+.tw-column[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+.tw-column:focus-visible {
+  outline-offset: -3px;
+  outline: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+}
+.tw-digit {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  display: grid;
+  place-items: center;
+}
+button.wheel-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 42px;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+button.wheel-trigger:disabled {
+  cursor: not-allowed;
+}
+dialog.wheel-dialog {
+  --stripe: linear-gradient(100deg, #e4dcfd, #cdf2eb);
+  --action: #306e63;
+  background: #fafbff;
+  color: #1c3040;
+  border: 1px solid #b5cfd7;
+  border-radius: 22px;
+  width: min(322px, 94vw);
+  margin: auto;
+  padding: 0;
+  box-shadow: 0 22px 70px #00152c50;
+}
+.wheel-dialog::backdrop {
+  background: #07172873;
+  backdrop-filter: blur(4px);
+}
+.wheel-dialog > div {
+  padding: 20px;
+}
+.wheel-dialog :is(header, footer) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+}
+.wheel-dialog button {
+  cursor: pointer;
+  min-height: 42px;
+  padding: 0 10px;
+  border-radius: 11px;
+}
+.wheel-dialog header button {
+  text-decoration: underline;
+}
+.wheel-dialog footer button {
+  flex: 1;
+  border: 1px solid #8899a966;
+}
+.wheel-dialog footer button:last-child {
+  background: var(--action);
+  color: white;
+  font-weight: 600;
+}
+.wheel-dialog .time-wheel {
+  margin: 14px auto;
+  box-shadow: none;
+}
+.duration-wheel {
+  width: 150px;
+  height: 232px;
+  font-size: 26px;
+}
+.duration-wheel .tw-selection {
+  height: 44px;
+  background: var(--stripe);
+}
+html[data-design='editorial'] .wheel-dialog {
+  background: #faf7ef;
+  color: #24231e;
+  border-color: #cdc5b5;
+  --stripe: #e0e6d9;
+  --action: #435c49;
+  font-family: Georgia, serif;
+}
+html[data-design='submarino'] .wheel-dialog {
+  background: #0a3049ee;
+  backdrop-filter: blur(18px);
+  color: #f5ffff;
+  --stripe: #246679;
+  --action: #167368;
+  border-color: #70e8deaa;
+}
+.wheel-dialog :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}

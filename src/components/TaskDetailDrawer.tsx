@@ -1,3 +1,4 @@
+import { WheelField } from './WheelField';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   X,
@@ -1336,12 +1337,12 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
                         </button>
                       )}
                     </div>
-                    <input
+                    <WheelField label="Hora de inicio"
                       type="time"
                       value={startTime}
-                      onChange={(e) => {
+                      onChange={(next) => {
                         markDirty('startTime');
-                        setStartTime(e.target.value);
+                        setStartTime(next);
                       }}
                       disabled={!canEditFields}
                       className="w-full px-3 py-2 text-xs font-mono bg-[#FAF8F3] dark:bg-[#171E1A] border border-[#DDD8CA] dark:border-[#344139] rounded-xl disabled:opacity-75"

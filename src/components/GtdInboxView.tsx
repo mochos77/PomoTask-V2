@@ -1,3 +1,4 @@
+import { WheelField } from './WheelField';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Inbox,
@@ -1180,10 +1181,10 @@ export const GtdInboxView: React.FC<GtdInboxViewProps> = ({
                       Hora de inicio (opcional)
                     </label>
                     <div className="flex items-center gap-2">
-                      <input
+                      <WheelField label="Hora de inicio"
                         type="time"
                         value={procStartTime}
-                        onChange={(e) => setProcStartTime(e.target.value)}
+                        onChange={(next) => setProcStartTime(next)}
                         className="flex-1 px-3 py-1.5 text-xs font-mono bg-[#FAF8F3] dark:bg-[#171E1A] border border-[#DDD8CA] dark:border-[#344139] rounded-xl focus:outline-none focus:border-[#567A60]"
                       />
                       {procStartTime && (

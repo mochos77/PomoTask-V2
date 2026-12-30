@@ -1,3 +1,4 @@
+import { WheelField } from './WheelField';
 import React, { useEffect, useState } from 'react';
 import { X, Tag, Settings2, Calendar, Users, FolderInput, Trash2, Clock } from 'lucide-react';
 import { UserAvatar } from './UserAvatar';
@@ -428,10 +429,10 @@ export const TaskCreateModal: React.FC<TaskCreateModalProps> = ({
                 </div>
               </div>
               <div className="flex items-center gap-2.5 shrink-0">
-                <input
+                <WheelField label="Hora de inicio"
                   type="time"
                   value={startTime}
-                  onChange={(e) => setStartTime(e.target.value)}
+                  onChange={(next) => setStartTime(next)}
                   className="px-3 py-1.5 text-xs font-mono bg-white dark:bg-[#1C241F] border border-[#E4E0D5] dark:border-[#2C3730] rounded-xl text-[#121814] dark:text-[#F1F4F1]"
                 />
                 {startTime ? (
