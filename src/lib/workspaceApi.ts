@@ -484,7 +484,8 @@ export function setDeepWorkAmbientSound(enabled: boolean, volume = 0.55): void {
       (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
-    const bufferSize = ctx.sampleRate * 2;
+    const underwater = document.documentElement.dataset.design === 'submarino';
+    const bufferSize = ctx.sampleRate * (underwater ? 16 : 2);
     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
     const data = buffer.getChannelData(0);
     let lastOut = 0;
@@ -500,7 +501,25 @@ export function setDeepWorkAmbientSound(enabled: boolean, volume = 0.55): void {
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.value = 320;
+    filter.frequency.value = underwater ? 480 : 320;
+    if (underwater) {
+      // Short, upward-sliding bubble resonances over the filtered water noise.
+      for (let bubble = 0; bubble < 30; bubble++) {
+        const start = Math.floor(Math.random() * bufferSize);
+        const hz = 190 + 360 * Math.random();
+        for (let j = 0; j < ctx.sampleRate * 0.18; j++) {
+          const t = j / ctx.sampleRate;
+          data[(start + j) % bufferSize] += 0.14 * Math.exp(-35*t) *
+            Math.sin(2*Math.PI*hz*t*(1+1.8*t));
+        }
+      }
+      const swell = ctx.createOscillator();
+      const depth = ctx.createGain();
+      swell.frequency.value = 0.11;
+      depth.gain.value = 180;
+      swell.connect(depth).connect(filter.frequency);
+      swell.start();
+    }
 
     const gain = ctx.createGain();
     gain.gain.value = mappedGain;

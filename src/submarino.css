@@ -1,0 +1,425 @@
+html[data-design="submarino"] {
+  --reef: url("/observatorio.png") center center / cover no-repeat;
+  --aqua: #83f7e7;
+  --edge: 1px solid #d5ffff4a;
+  --light: 0 0 16px #46ffe84d, inset 0 1px 3px #ffffff60;
+  --glass: linear-gradient(120deg, #d2faff30, #abcfe41f);
+  & :is(.studio, .signin) {
+    --rain: linear-gradient(110deg, #50ceb2, #318eb6);
+    --hair: var(--edge);
+    --lift: 0 6px 14px #03142d24;
+  }
+  & .studio {
+    background: #0b3551;
+  }
+  &
+    .studio:is(
+      [data-view="board"],
+      [data-view="timeline"],
+      [data-view="timebox"]
+    ),
+  & .studio .taskPage,
+  & .zen {
+    background: linear-gradient(#041e3433, #021e3433), var(--reef);
+    background-attachment: fixed;
+  }
+  & .studio[data-view="board"] {
+    background: linear-gradient(#b4effe80, #cbe6f49c), var(--reef);
+    background-attachment: fixed;
+  }
+  & .studio[data-view="board"] main {
+    backdrop-filter: blur(9px);
+  }
+  &
+    .studio
+    :is(
+      .rail,
+      .focusTile,
+      .lanes > section,
+      .projects .glassBtn,
+      .identity,
+      .spaces select
+    ) {
+    background: #e7f8ff5c;
+    border: var(--edge);
+    box-shadow: 0 6px 16px #00162824;
+  }
+  & .studio .rail {
+    background: #daedfac7;
+    backdrop-filter: blur(15px);
+    color: #102739;
+  }
+  & .studio .rail :is(.visual-theme select, nav button svg, small) {
+    color: #235267;
+  }
+  & .studio .rail nav button[aria-current],
+  & .studio .lanes .inwork {
+    box-shadow: var(--light);
+    border: 1px solid #acffff;
+    background: #f0feffb8;
+    color: #104854;
+  }
+  & .studio .lanes article {
+    background: #f2fbffbf;
+    border: var(--edge);
+  }
+  & .studio .lanes h2 span,
+  & .studio .littleRing:before {
+    background: #d5ebf7;
+    color: #153446;
+  }
+  & .studio .littleRing {
+    background: conic-gradient(#49cde4 32%, #b7ffdf 0);
+    box-shadow: var(--light);
+  }
+  &
+    .studio
+    :is(
+      .mintBtn.glassBtn,
+      .brand button span,
+      .taskPage .grid > div > section:first-of-type > button.w-full
+    ) {
+    background: linear-gradient(120deg, #278b81, #196e91);
+    color: white;
+    border: 1px solid #8affee;
+    box-shadow: var(--light);
+  }
+  & .studio:is([data-view="timebox"], [data-view="timeline"]) {
+    background-image:
+      linear-gradient(#00182b55, #00182b77), url("/observatorio.png");
+  }
+  & .studio[data-view="timeline"] {
+    background-size:
+      cover,
+      165% auto;
+    background-color: #041829;
+  }
+  &
+    .studio:is([data-view="timebox"], [data-view="timeline"])
+    :is(
+      .topbar,
+      .tabs button,
+      .finder,
+      .finder input,
+      .wordmark,
+      .headerTimer,
+      .headerTimer small,
+      .timeline,
+      .boxes,
+      .timeline h1,
+      .boxes h2,
+      .boxes h3,
+      .boxes small,
+      .tltools button,
+      .switcher button,
+      .tlrow,
+      .dayline footer,
+      .slot,
+      .nudge,
+      .boxes article button,
+      .boxes article > span
+    ),
+  & .zen,
+  & .studio .taskPage {
+    color: #f3fcff;
+    --muted: #ccdfeb;
+    --ink: white;
+    --line: #bbebff40;
+  }
+  &
+    .studio:is([data-view="timebox"], [data-view="timeline"])
+    :is(.topbar, .boxes > section, .nudge, .tlscroll),
+  & .zen :is(.dial, .zenTask, .ambient, header > div > div),
+  & .studio .taskPage :is(header, section, form),
+  & .signin .authBox {
+    background: linear-gradient(115deg, #83c1e037, #b4d3ea24), #08273e61;
+    border: var(--edge);
+    box-shadow: 0 8px 18px #01152942;
+    backdrop-filter: blur(13px);
+  }
+  &
+    .studio:is([data-view="timebox"], [data-view="timeline"])
+    :is(
+      .tabs button[aria-current],
+      .finder,
+      .finder input,
+      .headerTimer,
+      .headerTimer small,
+      .boxes article,
+      .boxes form,
+      .dayline,
+      .switcher,
+      .tltools .glassBtn,
+      .tlrow,
+      .chart,
+      .switcher button[aria-pressed="true"],
+      .addOne,
+      .nudge button
+    ),
+  &
+    .zen
+    :is(
+      header span,
+      header button,
+      .zenTask span,
+      .dial label,
+      .zenControls button:nth-child(2)
+    ),
+  &
+    .signin
+    :is(
+      .wordmark,
+      .providers button,
+      .authBox form input:not([type="checkbox"])
+    ) {
+    background: var(--glass);
+    color: white;
+    border: var(--edge);
+    box-shadow: none;
+  }
+  & .studio:is([data-view="timebox"], [data-view="timeline"]) .finder input {
+    background: none;
+    border: 0;
+  }
+  &
+    .studio:is([data-view="timebox"], [data-view="timeline"])
+    input::placeholder,
+  & .signin input::placeholder {
+    color: #d6e8f5;
+  }
+  & .studio :is(.timeline, .boxes) option,
+  & .zen option,
+  & .signin option {
+    background: #112f44;
+    color: white;
+  }
+  & .studio .timeline :is(.chart, .tlrow) {
+    background: transparent;
+    border-color: #b1efff35;
+  }
+  & .studio .timeline .phase {
+    background: #6affec1c;
+  }
+  & .studio .timeline :is(small, .tlhead span, .nowLine span) {
+    color: #e5fbff;
+  }
+  & .timeline .graph i {
+    background: linear-gradient(100deg, #31bc95, #63ffbf);
+    color: #003534;
+    box-shadow: var(--light);
+  }
+  & .timeline .tlrow:has(em[data-lane="1"]) .graph i {
+    background: #59d8ff;
+  }
+  & .timeline .nowLine {
+    border-color: var(--aqua);
+  }
+  & .timeline .nowLine span {
+    background: #196777;
+  }
+  & .boxes .slot button,
+  & .boxes .dayline button {
+    background: #b6f4d6cc;
+    color: #102939;
+    box-shadow: var(--light);
+  }
+  & .boxes .slot:nth-child(even) button {
+    background: #a1dfebcc;
+  }
+  & .zen {
+    background: var(--reef);
+  }
+  &
+    .zen
+    :is(
+      strong,
+      b,
+      button,
+      select,
+      .zenTask div,
+      .zenTask button,
+      .zenControls button,
+      footer,
+      header span
+    ) {
+    color: #f4fdff;
+  }
+  & .zen .dial {
+    background: #baeaff26;
+    box-shadow: 0 12px 32px #04203770;
+  }
+  & .zen .dial circle:first-of-type {
+    opacity: 0.22;
+  }
+  & .zen .dial svg circle + circle {
+    stroke: #7ce7ca;
+    filter: drop-shadow(0 0 6px #66ffe695);
+  }
+  & .zen .dots i {
+    background: transparent;
+    border: 1px solid #98b8cb;
+  }
+  & .zen .dots [data-on="true"] {
+    background: var(--aqua);
+    box-shadow: var(--light);
+  }
+  & .ambient input {
+    accent-color: var(--aqua);
+  }
+  & .studio .taskPage {
+    background-image:
+      linear-gradient(#031a3077, #031a3088), url("/observatorio.png");
+  }
+  &
+    .studio
+    .taskPage
+    :is(
+      h1,
+      h2,
+      h3,
+      h4,
+      p,
+      label,
+      small,
+      .discussionTitle,
+      header:before,
+      header div,
+      .text-xs,
+      .text-sm,
+      .text-2xl
+    ) {
+    color: #f2fbff;
+  }
+  &
+    .studio
+    .taskPage
+    :is(input, textarea, select, header button, button.border) {
+    color: white;
+    background: #102e47a8;
+    border: var(--edge);
+  }
+  & .studio .taskPage :is(input, textarea)::placeholder {
+    color: #c7dee9;
+  }
+  & .studio .taskPage .grid > div > section:first-of-type {
+    background: #407c9d57;
+    border: var(--edge);
+  }
+  & .studio .taskPage .grid > div:last-child > section:first-of-type {
+    box-shadow: var(--light);
+    border-color: var(--aqua);
+  }
+  & .studio .taskPage .grid > div > section:first-of-type > button.w-full {
+    background: linear-gradient(#48be91, #28866b);
+  }
+  & .signin {
+    background: radial-gradient(ellipse at 45% 10%, #216871, #0d233b 76%);
+    color: white;
+  }
+  & .signin > section:first-child {
+    background: #0e2339 url("/submarino-equipo.png") center/cover no-repeat;
+  }
+  & .signin > section > img {
+    visibility: hidden;
+  }
+  & .signin .splashLogo {
+    color: white;
+    text-shadow: 0 1px 15px #001425;
+  }
+  & .signin .splashLogo h1 {
+    color: #ff653d;
+  }
+  & .signin .splashLogo b {
+    color: #52ba85;
+  }
+  & .signin .fruit {
+    background: radial-gradient(circle at 32% 26%, #ff9d42, #e32629 65%);
+    box-shadow: 0 0 22px #f5434166;
+  }
+  &
+    .signin
+    :is(
+      .authBox h1,
+      .authBox p,
+      .authBox span,
+      .authBox label,
+      .authBox button,
+      .authBox svg,
+      footer,
+      .splashLogo p,
+      .wordmark
+    ) {
+    color: #f4fcff !important;
+  }
+  & .signin .authBox {
+    background: var(--glass);
+    box-shadow: var(--light);
+  }
+  & .signin .authBox form button[type="submit"] {
+    background: #207577;
+    border: 1px solid #79ebdc;
+    box-shadow: var(--light);
+  }
+  & .signin .providers button {
+    background: #e8fbff24 !important;
+    border: var(--edge) !important;
+  }
+  & .signin .authBox form input:not([type="checkbox"]) {
+    background: #ffffff24 !important;
+    border: var(--edge) !important;
+    color: white !important;
+  }
+  & .signin footer button {
+    color: #123447;
+  }
+  @media (max-width: 760px) {
+    & .studio[data-view="timeline"] {
+      background-size: cover;
+    }
+    & .studio .rail {
+      background: #d1e8f4;
+    }
+    & .zen {
+      background-size: auto 100%;
+    }
+  }
+}
+html[data-design="submarino"]
+  .studio
+  .taskPage
+  .grid
+  :is(
+    button:not(.w-full),
+    [class*="bg-white"],
+    [class*="bg-[#FAF"],
+    [class*="bg-[#F5F"],
+    [class*="bg-[#EFE"]
+  ) {
+  background-color: #174260 !important;
+  color: #f1fcff !important;
+  border-color: #95dbe356;
+}
+html[data-design="submarino"]
+  .studio
+  .taskPage
+  .grid
+  button:not(.w-full):hover {
+  background-color: #286782 !important;
+}
+html[data-design="submarino"] .studio .taskPage .grid option {
+  background: #13374a;
+  color: white;
+}
+html[data-design="submarino"] .studio .taskPage .grid input {
+  color-scheme: dark;
+}
+html[data-design="submarino"] .studio .timeline .tlhead small {
+  color: #e0f7ff;
+}
+html[data-design="submarino"] .studio .boxes .slot button small {
+  color: #1b4153;
+}
+html[data-design=submarino] .timeline .tlrow em {color:#fff1be;background:#6b5032}
+html[data-design=submarino] .timeline em[data-lane="1"] {color:#c4efff;background:#14506a}
+html[data-design=submarino] .timeline em[data-lane="2"] {color:#baffdf;background:#126050}
+html[data-design=submarino] .studio .taskPage .grid span.font-mono {color:#123748}

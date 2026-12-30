@@ -9,7 +9,7 @@ import {
   BellOff,
   CheckSquare,
   Square,
-  CloudRain,
+  CloudRain, Waves,
   ChevronDown,
 } from 'lucide-react';
 import {
@@ -312,7 +312,7 @@ export const DeepWorkOverlay: React.FC<DeepWorkOverlayProps> = ({
       </div>
       <footer>
         <div className="ambient">
-          Ambiente: lluvia suave <CloudRain />
+          Ambiente: {document.documentElement.dataset.design === "submarino" ? <>submarino <Waves /></> : <>lluvia suave <CloudRain /></>}
           <Volume2 />
           <input
             aria-label="Volumen"

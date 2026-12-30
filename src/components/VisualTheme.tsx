@@ -4,6 +4,7 @@ import { useLayoutEffect, useState } from 'react';
 const designs = [
   { id: 'aurora', name: 'Aurora', swatch: 'linear-gradient(125deg,#c0a2ed,#b8dcfa,#82dabe)' },
   { id: 'editorial', name: 'Editorial', swatch: 'linear-gradient(120deg,#5d745f 38%,#faf6ea 38% 68%,#bd705a 68%)' },
+  { id: 'submarino', name: 'Submarino', swatch: 'linear-gradient(130deg,#061d37,#167796,#67ffe2)' },
 ];
 
 export function VisualTheme({ uid }: { uid?: string }) {
