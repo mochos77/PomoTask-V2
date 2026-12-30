@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { InkNotice, editorialNotice } from './components/Editorial';
 import { AuroraCompletion } from './components/AuroraCompletion';
 import { VisualTheme } from './components/VisualTheme';
@@ -332,7 +333,7 @@ export default function App() {
   }, []);
 
   // Order matches the visual stacking of dialogs.
-  useBackNavigation(activeTab, setActiveTab, showToast, [
+  const navigation = useBackNavigation(activeTab, setActiveTab, showToast, user?.uid, [
     !!confirmState?.open && (() => setConfirmState(null)),
     !!duplicateTargetTask && (() => setDuplicateTargetTask(null)),
     whatsAppModal.open && (() => setWhatsAppModal(prev => ({ ...prev, open: false }))),
@@ -2927,6 +2928,16 @@ export default function App() {
     );
   }
 
+  const historyControls = (
+    <div role="group" aria-label="Historial de vistas" className="viewHistory">
+      <button type="button" aria-label="Atrás" title="Atrás" disabled={!navigation.canBack} onClick={navigation.back}>
+        <ArrowLeft size={18} />
+      </button>
+      <button type="button" aria-label="Adelante" title="Adelante" disabled={!navigation.canForward} onClick={navigation.forward}>
+        <ArrowRight size={18} />
+      </button>
+    </div>
+  );
   const board = activeTab==='board';
   const cycle = todaySessions.filter(s=>s.mode==='work').length%4+1;
   const openNew = (day='')=>{setCreateInitialDraft(null);setCreateDefaultQuadrant('do');setCreateDefaultDate(day);setCreateModalOpen(true)};
@@ -2999,6 +3010,7 @@ export default function App() {
       <div className="flex-1 flex flex-col min-w-0">
         <header className="topbar sticky top-0 z-10">
           <button className="lg:hidden" aria-label="Abrir navegación" onClick={()=>setMobileMenuOpen(true)}><Menu size={21}/></button>
+          {historyControls}
           <button className="wordmark" onClick={()=>setActiveTab('board')}><Timer/>PomoTask</button>
           <button className="hidden lg:block" aria-label="Alternar menú lateral"  onClick={()=>setDesktopSidebarOpen(v=>!v)}><PanelLeft size={19}/></button>
             <nav className="tabs">
@@ -3015,7 +3027,7 @@ export default function App() {
                 onKeyDown={(e) => {
                   if (e.key === 'Escape') setGlobalSearchQuery('');
                 }}
-                placeholder="Buscar tareas..."
+                placeholder="Buscar"
                 aria-label="Buscar tareas"
                 className="w-full pl-8 pr-3 py-1.5 text-xs bg-white dark:bg-[#1C241F] border border-[#E4E0D5] dark:border-[#2C3730] rounded-xl text-[#121814] dark:text-[#F1F4F1] placeholder:text-[#455047] focus:outline-none focus:border-[#567A60]"
               />
@@ -3160,7 +3172,7 @@ export default function App() {
         </header>
 
         <main className="flex-1 p-5 lg:p-8 max-w-[1440px] w-full mx-auto">
-          {(board||activeTab==='timeline'||activeTab==='timebox')&&<Pastel key={activeTab+workspaceMode} view={activeTab} tasks={tasks} tags={tags} today={todayKey} title={currentWorkspaceName} totalSeconds={getModeDurationMinutes(pomoMode)*60} work={settings.workMinutes||25} seconds={pomoSecondsLeft} running={pomoRunning} cycle={cycle} mode={pomoMode}
+          {(board||activeTab==='timeline'||activeTab==='timebox')&&<Pastel historyControls={historyControls} key={activeTab+workspaceMode} view={activeTab} tasks={tasks} tags={tags} today={todayKey} title={currentWorkspaceName} totalSeconds={getModeDurationMinutes(pomoMode)*60} work={settings.workMinutes||25} seconds={pomoSecondsLeft} running={pomoRunning} cycle={cycle} mode={pomoMode}
             go={setActiveTab} focus={()=>setDeepWorkActive(true)} pause={togglePomodoroRun} rest={()=>handleChangePomoMode('short_break')} open={setSelectedTaskId} create={openNew} quick={t=>handleQuickCreateTask(t,'do',todayKey)} update={async(t,status)=>{await handleUpdateTask(t,{status})}} notify={showToast} photo={uid=>avatarMap[uid]?.photoUrl}/>}
           {activeTab==='today' && <Today offset={dayOffset} setOffset={setDayOffset} tasks={tasks} today={todayKey} sessions={pomodoroSessions} work={settings.workMinutes||25} mode={pomoMode} seconds={pomoSecondsLeft} running={pomoRunning} current={pomoTask}
             select={handleSelectActivePomoTask} change={handleChangePomoMode} toggle={togglePomodoroRun} reset={handleResetPomo} expand={()=>setDeepWorkActive(true)}

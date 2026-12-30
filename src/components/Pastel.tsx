@@ -32,6 +32,7 @@ import { addDaysToDateKey as add } from '../lib/recurrence';
 import { UserAvatar } from './UserAvatar';
 
 type Props = {
+  historyControls: React.ReactNode;
   view: string;
   tasks: TaskItem[];
   tags: TaskTag[];
@@ -189,6 +190,7 @@ export function Pastel(p: Props) {
       <div className="boardtop">
         <div className="projectIntro">
           <div className="crumb">
+            {p.historyControls}
             Proyectos <span>/</span> <b>{p.title}</b>
           </div>
           <div className="projectTitle">

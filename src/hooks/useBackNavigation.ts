@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 export type NavTab =
   | 'board'
@@ -21,35 +21,42 @@ export function useBackNavigation(
   activeTab: NavTab,
   setActiveTab: (tab: NavTab) => void,
   showToast: (message: string) => void,
+  userId: string | undefined,
   overlays: Array<false | (() => void)>,
 ) {
   // ==================== MOBILE GESTURE & BROWSER BACK NAVIGATION GUARD ====================
   // Keeps in-app back swipes closing drawers/modals/menus or returning to previous tabs,
   // and requires a second swipe within 2.2s on the home view before exiting the app.
-  const tabHistoryRef = useRef<NavTab[]>([]);
-  const prevActiveTabRef = useRef<NavTab>(activeTab);
-  const isNavigatingBackTabRef = useRef(false);
+  const [history, setHistory] = useState({ userId, tabs: [activeTab], index: 0 });
+  useLayoutEffect(() => {
+    setHistory(current => {
+      if (current.userId !== userId) return { userId, tabs: [activeTab], index: 0 };
+      if (current.tabs[current.index] === activeTab) return current;
+      const tabs = [...current.tabs.slice(0, current.index + 1), activeTab].slice(-50);
+      return { userId, tabs, index: tabs.length - 1 };
+    });
+  }, [activeTab, userId]);
+
+  function step(direction: -1 | 1) {
+    const index = history.index + direction;
+    const tab = history.tabs[index];
+    if (!tab) return false;
+    setHistory({ ...history, index });
+    setActiveTab(tab);
+    return true;
+  }
+
+  function back() {
+    const close = overlays.find(Boolean);
+    if (close) { close(); return true; }
+    return step(-1);
+  }
+
   const lastExitPromptMsRef = useRef(0);
   const allowingBrowserExitRef = useRef(false);
 
-  useEffect(() => {
-    const prev = prevActiveTabRef.current;
-    if (prev !== activeTab) {
-      if (isNavigatingBackTabRef.current) {
-        isNavigatingBackTabRef.current = false;
-      } else {
-        const stack = tabHistoryRef.current;
-        if (stack[stack.length - 1] !== prev) {
-          stack.push(prev);
-          if (stack.length > 15) stack.shift();
-        }
-      }
-      prevActiveTabRef.current = activeTab;
-    }
-  }, [activeTab]);
-
-  const backNavSnapshotRef = useRef({ activeTab, overlays });
-  backNavSnapshotRef.current = { activeTab, overlays };
+  const backNavSnapshotRef = useRef({ activeTab, back });
+  backNavSnapshotRef.current = { activeTab, back };
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.history) return;
@@ -81,24 +88,11 @@ export function useBackNavigation(
 
       const snap = backNavSnapshotRef.current;
 
-      // 1. Close topmost open modal, drawer, overlay, or mobile menu first
-      const top = snap.overlays.find(Boolean);
-      if (top) {
-        top();
-        pushGuardState();
-        return;
-      }
-
-      // 2. Navigate back to previous tab or home view
-      if (tabHistoryRef.current.length > 0) {
-        const previousTab = tabHistoryRef.current.pop()!;
-        isNavigatingBackTabRef.current = true;
-        setActiveTab(previousTab);
+      if (snap.back()) {
         pushGuardState();
         return;
       }
       if (snap.activeTab !== 'board') {
-        isNavigatingBackTabRef.current = true;
         setActiveTab('board');
         pushGuardState();
         return;
@@ -121,4 +115,11 @@ export function useBackNavigation(
       window.removeEventListener('popstate', handlePopState);
     };
   }, [showToast, setActiveTab]);
+
+  return {
+    back,
+    forward: () => step(1),
+    canBack: history.index > 0 || overlays.some(Boolean),
+    canForward: history.index < history.tabs.length - 1 && !overlays.some(Boolean),
+  };
 }

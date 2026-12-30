@@ -1599,3 +1599,38 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+.studio .viewHistory {
+  display: inline-flex;
+  flex: none;
+  vertical-align: middle;
+  border: var(--hair);
+  border-radius: 10px;
+  background: #ffffff24;
+  color: inherit;
+}
+.studio .viewHistory button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  color: inherit;
+}
+.studio .viewHistory button:disabled { opacity: .36; cursor: default; }
+.studio .viewHistory button:enabled:is(:hover,:focus-visible) {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.studio .crumb .viewHistory { margin-right: 12px; color: var(--ink); }
+.studio .topbar .finder { min-width: 0; }
+@media (max-width: 1023px) {
+  .studio .crumb .viewHistory { display: none; }
+}
+@media (max-width: 600px) {
+  .studio .topbar { gap: 5px; padding-inline: 8px; }
+  .studio .viewHistory button { width: 39px; height: 40px; }
+}
+@media (max-width: 360px) {
+  .studio .topbar .headerTimer svg { display: none; }
+  .studio .topbar .headerTimer { padding-inline: 5px; }
+}
