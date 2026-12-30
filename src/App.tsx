@@ -1,3 +1,4 @@
+import { AuroraCompletion } from './components/AuroraCompletion';
 import { VisualTheme } from './components/VisualTheme';
 import {Pastel} from './components/Pastel';
 import {Folder,ChartNoAxesGantt,CalendarRange} from 'lucide-react';
@@ -298,6 +299,8 @@ export default function App() {
     null
   );
   const [toast, setToast] = useState<string | null>(null);
+  const [completion, setCompletion] = useState<{ title: string; key: number } | null>(null);
+  const dismissCompletion = useCallback(() => setCompletion(null), []);
 
   // Pomodoro global timer state & Deep Work Mode
   const [pomoMode, setPomoMode] = useState<PomodoroMode>('work');
@@ -2463,6 +2466,9 @@ export default function App() {
 
     const isTransitionToCompleted =
       patch.status === 'completed' && task.status !== 'completed';
+    if (isTransitionToCompleted && document.documentElement.dataset.design === 'aurora') {
+      setCompletion({ title: patch.title ?? task.title, key: performance.now() });
+    }
     const effectiveRecurrence =
       patch.recurrence !== undefined ? patch.recurrence : task.recurrence;
 
@@ -2920,6 +2926,7 @@ export default function App() {
   const openNew = (day='')=>{setCreateInitialDraft(null);setCreateDefaultQuadrant('do');setCreateDefaultDate(day);setCreateModalOpen(true)};
   return (
     <div data-view={activeTab} className="studio flex min-h-screen">
+      {completion && <AuroraCompletion key={completion.key} title={completion.title} dismiss={dismissCompletion} />}
       <aside className={`rail fixed inset-y-0 left-0 z-30 flex flex-col transition-transform ${mobileMenuOpen?'translate-x-0':'-translate-x-full'} ${(desktopSidebarOpen||board)?'lg:sticky lg:translate-x-0':'lg:fixed lg:-translate-x-full'}`}>
         <div className="brand"><button onClick={()=>{setActiveTab('today');setMobileMenuOpen(false)}}><span><Timer size={25}/></span><div>PomoTask<small>Colaboración &amp; Enfoque</small></div></button><button aria-label="Cerrar menú" className="lg:hidden" onClick={()=>setMobileMenuOpen(false)}><CloseNav size={20}/></button></div>
         <div className="spaces"><select aria-label="Espacio de trabajo" value={workspaceMode} onChange={e=>setWorkspaceMode(e.target.value)}>
