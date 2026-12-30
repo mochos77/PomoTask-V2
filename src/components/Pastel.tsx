@@ -1,3 +1,4 @@
+import { InkLinks } from './Editorial';
 import { createPortal } from 'react-dom';
 import { GripVertical } from 'lucide-react';
 import { useState } from 'react';
@@ -254,7 +255,7 @@ export function Pastel(p: Props) {
             {p.mode === 'work' ? 'Sesión de enfoque' : 'Descanso'} · Pomodoro{' '}
             {p.cycle} de 4
           </p>
-          <div className="littleRing">
+          <div className="littleRing" data-final={p.seconds <= 180}>
             <svg className="auroraRing" viewBox="0 0 100 100" aria-hidden="true">
               <defs><linearGradient id="miniPaint" x2="0" y2="1">
                 <stop stopColor="#78d9b4"/><stop offset=".55" stopColor="#89cedd"/><stop offset="1" stopColor="#b99ce8"/>
@@ -329,6 +330,7 @@ export function Pastel(p: Props) {
                   onAnimationEnd={(e) => {
                     if (e.animationName === 'aurora-complete') setCompletedId(id => id === t.id ? '' : id);
                   }}
+                  data-status={t.status} data-late={i !== 2 && !!t.dueDate && t.dueDate < p.today}
                   data-moving={drag === t.id || touchId === t.id}
                   key={t.id}
                   className={i === 1 ? 'inwork' : ''}
@@ -508,6 +510,7 @@ function Timeline(p: Props & { tools: React.ReactNode }) {
       </div>
       <div className="tlscroll">
         <div className="chart">
+          <InkLinks />
           <div className="tlrow tlhead">
             <div>Tareas y fases</div>
             <div>Equipo</div>
@@ -583,7 +586,7 @@ function Timeline(p: Props & { tools: React.ReactNode }) {
                     );
                     return (
                       <button
-                        className="tlrow"
+                        className="tlrow" data-ink-id={t.id} data-ink-from={dependency?.id}
                         key={t.id}
                         onClick={() => p.open(t.id)}
                         title={

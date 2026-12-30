@@ -2,7 +2,7 @@
   display: none;
 }
 html[data-design="editorial"] {
-  --serif: Georgia, "Times New Roman", serif;
+  --serif: "Editorial Garamond", Georgia, "Times New Roman", serif;
   --cream: #faf7ef;
   --rule: #cdc5b5;
   --sage: #526c58;
@@ -381,4 +381,480 @@ html[data-design="editorial"] {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+@font-face {
+  font-family: "Editorial Garamond";
+  src: url("/cormorant-garamond.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Editorial Inter";
+  src: url("/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+.inkNotice,
+.inkLinks {
+  display: none;
+}
+html[data-design="editorial"] {
+  --leaf: url("/editorial-sprig.svg");
+  & :is(.studio, .signin) {
+    font-family: "Editorial Inter", sans-serif;
+  }
+  & .studio .rail {
+    background: var(--grain), #f8f5ed;
+    color: #292823;
+  }
+  & .studio .rail nav button[aria-current] {
+    position: relative;
+    background: #e9e6d9;
+    color: #365448;
+  }
+  & .rail nav button[aria-current]::after {
+    content: "";
+    position: absolute;
+    bottom: 1px;
+    left: 3%;
+    width: 94%;
+    height: 3px;
+    border-radius: 80% 22% 72% 23%;
+    background: #536a50;
+    rotate: -0.4deg;
+    transform-origin: left;
+  }
+  & .lanes article {
+    background: var(--grain), #fcfaf3;
+    box-shadow: 0 3px 5px #44311a0c;
+  }
+  & .lanes section:last-child .cardtitle {
+    text-decoration: line-through;
+    text-decoration-color: #71866b;
+    color: #536551;
+  }
+  & .studio .lanes article[data-status="in_review"] .chips > * {
+    background: #efdfb7;
+    color: #674d22;
+  }
+  & .lanes article[data-late="true"] {
+    border-left: 3px solid #ad5543;
+  }
+  & .lanes article[data-moving="true"] {
+    box-shadow: 0 9px 17px #4e34242b;
+    opacity: 0.72;
+  }
+  & .lanes section[data-over="true"],
+  & .auroraDock [data-over="true"] {
+    background: #dbe4d5;
+    outline: 2px dashed #54715b;
+  }
+  & .auroraDock {
+    display: flex;
+    position: fixed;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    left: 3%;
+    width: 94%;
+    z-index: 10000;
+    background: var(--grain), #faf7ef;
+    box-shadow: 0 4px 24px #432d2438;
+    padding: 6px;
+    gap: 6px;
+    border-radius: 10px;
+    color: #292823;
+  }
+  & .auroraDock > div {
+    flex: 1;
+    text-align: center;
+    padding: 17px 0;
+    border: 1px solid var(--rule);
+    border-radius: 5px;
+    font: 700 17px var(--serif);
+  }
+  @media (any-pointer: coarse) {
+    & .auroraGrip {
+      display: grid;
+      float: right;
+      place-items: center;
+      width: 40px;
+      height: 42px;
+      margin: -8px -8px 0 0;
+      touch-action: none;
+      user-select: none;
+      color: #776859;
+    }
+    & .lanes .cardtitle {
+      width: calc(100% - 34px);
+    }
+  }
+  & .inkLinks {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    fill: none;
+    stroke: #77665a;
+    stroke-width: 1.3;
+    stroke-linejoin: round;
+  }
+  & .tlrow:has(em[data-lane="2"]) .graph i:after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 30%;
+    width: 9px;
+    height: 9px;
+    rotate: 45deg;
+    background: #708875;
+    border: 1px solid #53634c;
+  }
+  & [data-ink-today="true"] > div:first-child > span:first-child {
+    background: transparent;
+    color: #8e3d29;
+    border: 2px solid var(--rust);
+    border-radius: 55% 44% 58% 42%;
+    rotate: -6deg;
+  }
+  & [data-ink-today] {
+    background: var(--grain), #fff6e5;
+  }
+  & .zen {
+    background:
+      var(--leaf) left 3vw bottom 4vh / min(19vw, 260px) auto no-repeat,
+      var(--grain),
+      #f8f5ed;
+  }
+  & .zen .dots i {
+    width: 17px;
+    height: 17px;
+    position: relative;
+    border: 1px solid #806959;
+    border-radius: 53% 46% 52% 50%;
+    rotate: -7deg;
+  }
+  & .zen .dots i:before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: -4px;
+    background: #788265;
+    width: 11px;
+    height: 7px;
+    clip-path: polygon(
+      0 26%,
+      44% 40%,
+      58% 0,
+      60% 40%,
+      100% 28%,
+      74% 62%,
+      88% 100%,
+      50% 72%,
+      10% 100%,
+      29% 60%
+    );
+  }
+  & .zen .dots i[data-on="true"] {
+    background: radial-gradient(
+      circle at 32% 32%,
+      #ffd5a7,
+      #db7857 50%,
+      #b75040
+    );
+  }
+  & .ambient select {
+    font: inherit;
+    color: #365448;
+    max-width: 95px;
+  }
+  & .inkBell {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+    margin-left: 8px;
+    accent-color: #365448;
+  }
+  & .littleRing {
+    background: #dedccf;
+  }
+  & .littleRing > .auroraRing {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+  & .littleRing > .auroraRing circle,
+  & .pomo-clock circle[stroke-dashoffset] {
+    stroke: #718673;
+  }
+  & :is(.dial, .pomo-clock) circle[stroke-dashoffset] {
+    stroke-dashoffset: var(--remaining-offset);
+  }
+  & [data-final="true"] svg circle[stroke-dashoffset] {
+    stroke: #ad523b;
+  }
+  & .pomo-clock {
+    background: var(--grain), #faf7ef;
+    color: #292823;
+    font-family: var(--serif);
+    border: 3px double #5c554c;
+  }
+  & .inkNotice {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    position: fixed;
+    left: 50%;
+    top: 44%;
+    translate: -50% -50%;
+    z-index: 100000;
+    pointer-events: none;
+    width: min(82vw, 330px);
+    padding: 22px 16px;
+    color: #292823;
+    background: var(--grain), #fffaf0;
+    border: 4px double #b9ab92;
+    box-shadow: 0 14px 34px #37261944;
+    rotate: -2deg;
+    font: 600 18px var(--serif);
+    text-align: center;
+    & b {
+      font: 600 12px "Editorial Inter";
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #365448;
+    }
+    & strong {
+      font-size: 24px;
+    }
+    & span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+      position: relative;
+    }
+    & svg {
+      width: 80px;
+      fill: none;
+      stroke: #46684e;
+      stroke-width: 2;
+      rotate: -9deg;
+    }
+    & path {
+      stroke-width: 7;
+      stroke-linecap: round;
+      stroke-dasharray: 1;
+    }
+  }
+  & .inkNotice[data-action="Completada"] {
+    background:
+      var(--leaf) left 5px top 8px/22% auto no-repeat,
+      var(--grain),
+      #fffaf0;
+    & span:after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 4px;
+      top: 50%;
+      background: #ac5845b8;
+      border-radius: 70%;
+      transform-origin: left;
+      rotate: -2deg;
+    }
+  }
+  @media (max-width: 650px) {
+    & .zen {
+      background-size:
+        15vw auto,
+        auto,
+        auto;
+    }
+    & .inkBell {
+      display: flex;
+      justify-content: center;
+      margin: 6px auto 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .inkNotice {
+      animation: ink-stamp 0.35s ease-out both;
+    }
+    & .inkNotice path,
+    & .inkLinks path {
+      stroke-dasharray: 1;
+      animation: ink-draw 0.68s 0.15s ease both;
+    }
+    & .inkNotice span:after {
+      animation: ink-line 0.48s 0.68s both;
+    }
+    & .inkNotice[data-action="Eliminada"] {
+      animation: ink-fold 1.5s both;
+    }
+    & .inkNotice[data-action="Creada"],
+    & .lanes article {
+      animation: ink-sheet 0.32s ease-out;
+    }
+    & .studio main > div:not(.timeline),
+    & .taskPage,
+    & .signin > section > img {
+      animation: ink-page 0.38s ease-out;
+    }
+    & .rail nav button[aria-current]:after,
+    & .chips > * {
+      animation: ink-line 0.44s ease-out;
+      transform-origin: left;
+    }
+    & .graph i {
+      animation: ink-reveal 0.44s ease-out;
+    }
+    & .lanes article[data-moving="true"] {
+      rotate: -2deg;
+      translate: 0 -5px;
+    }
+    & :is(.dial, .littleRing, .pomo-clock) circle[stroke-dashoffset] {
+      transition:
+        stroke-dashoffset 0.95s linear,
+        stroke 0.5s;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & .pomo-clock circle {
+      transition: none;
+    }
+  }
+}
+@keyframes ink-stamp {
+  from {
+    scale: 1.35;
+    opacity: 0;
+  }
+  70% {
+    scale: 0.97;
+  }
+}
+@keyframes ink-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ink-line {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes ink-fold {
+  70% {
+    transform: perspective(500px) rotateX(0);
+  }
+  100% {
+    transform: perspective(500px) rotateX(85deg);
+    opacity: 0;
+  }
+}
+@keyframes ink-sheet {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+    rotate: -1deg;
+  }
+}
+@keyframes ink-page {
+  from {
+    opacity: 0.25;
+    transform: perspective(950px) rotateY(-3deg);
+  }
+}
+html[data-design="editorial"] {
+  & .studio .cardtitle svg {
+    background: none;
+    color: #486348;
+    padding: 0;
+  }
+  & .studio .taskPage button[class*="bg-[#567A60]"] {
+    background: #365448;
+    color: #fffaf0;
+  }
+  & :is(.studio, .signin) :is(button, input, select, textarea):focus-visible {
+    outline: 2px solid #785038;
+    outline-offset: 2px;
+  }
+  & .studio .boxes article input,
+  & .inkBell input {
+    accent-color: #365448;
+  }
+  & .zen .dial strong,
+  & .focusTile strong,
+  & .headerTimer {
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  & .studio .lanes section:first-child .chips > span {
+    background: #efe1c8;
+    color: #634b30;
+  }
+  & .studio .lanes article[data-late="true"] .chips > span:last-child {
+    background: #f0d6c8;
+    color: #7d3326;
+  }
+  & .studio .lanes .bar {
+    background: #e6dfd2;
+  }
+  & .zen .ambient button[aria-checked="false"] {
+    background: #dbd5c8;
+  }
+}
+@keyframes ink-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-design="editorial"] .inkNotice[data-action="Completada"] {
+    &::before {
+      content: "";
+      position: absolute;
+      width: 22%;
+      aspect-ratio: 1;
+      bottom: 6px;
+      right: 0;
+      background: var(--leaf) center/contain no-repeat;
+      rotate: 180deg;
+      animation: ink-sheet 0.55s 0.4s both;
+    }
+    & span::before {
+      content: "✎";
+      position: absolute;
+      font: 24px serif;
+      color: #743b22;
+      top: -6px;
+      animation: pencil-pass 0.5s 0.67s both;
+    }
+  }
+}
+@keyframes pencil-pass {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  12%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    left: 95%;
+    opacity: 0;
+  }
 }

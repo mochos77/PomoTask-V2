@@ -1989,7 +1989,7 @@ export const MondayPlannerView: React.FC<MondayPlannerViewProps> = ({
 
                 return (
                   <div
-                    key={cell.dateStr}
+                    key={cell.dateStr} data-ink-today={isToday}
                     className={`min-h-[124px] p-2 flex flex-col gap-1 ${
                       cell.isCurrentMonth ? 'bg-white dark:bg-[#1C241F]' : 'bg-[#FAF8F3]/75 dark:bg-[#171E1A]/75 text-[#9BA098]'
                     }`}

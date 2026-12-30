@@ -440,6 +440,21 @@ export function playPomodoroChime(): void {
       (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
+    if (document.documentElement.dataset.design === 'editorial') {
+      if (localStorage.getItem('inkBell') !== 'off') {
+        [690, 1384, 2012, 2800].forEach((frequency, index) => {
+          const tone = ctx.createOscillator(), envelope = ctx.createGain();
+          tone.frequency.value = frequency;
+          envelope.gain.setValueAtTime(.12/(index+1), ctx.currentTime);
+          envelope.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime+1.8/(1+index*.6));
+          tone.connect(envelope).connect(ctx.destination);
+          tone.start();
+          tone.stop(ctx.currentTime+1.85);
+        });
+      }
+      window.setTimeout(() => void ctx.close(), 2000);
+      return;
+    }
     const notes = [523.25, 659.25, 783.99];
     notes.forEach((freq, idx) => {
       const osc = ctx.createOscillator();
@@ -462,7 +477,7 @@ export function playPomodoroChime(): void {
 // Gentle Web Audio ambient brown noise for Deep Work focus mode
 let focusNoiseCtx: AudioContext | null = null;
 let focusNoiseGain: GainNode | null = null;
-export function setDeepWorkAmbientSound(enabled: boolean, volume = 0.55): void {
+export function setDeepWorkAmbientSound(enabled: boolean, volume = 0.55, scene = 'Lluvia'): void {
   if (typeof window === 'undefined') return;
   const clamped = Math.max(0, Math.min(1, volume));
   const mappedGain = clamped * 0.14;
@@ -485,7 +500,8 @@ export function setDeepWorkAmbientSound(enabled: boolean, volume = 0.55): void {
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
     const underwater = document.documentElement.dataset.design === 'submarino';
-    const bufferSize = ctx.sampleRate * (underwater ? 16 : 2);
+    const editorial = document.documentElement.dataset.design === 'editorial';
+    const bufferSize = ctx.sampleRate * (underwater || editorial ? 16 : 2);
     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
     const data = buffer.getChannelData(0);
     let lastOut = 0;
@@ -502,6 +518,28 @@ export function setDeepWorkAmbientSound(enabled: boolean, volume = 0.55): void {
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
     filter.frequency.value = underwater ? 480 : 320;
+    if (editorial) {
+      const fire = scene === 'Chimenea', pen = scene === 'Escritura', cafe = scene === 'Cafetería';
+      filter.frequency.value = fire ? 3000 : pen ? 4500 : cafe ? 1300 : 2300;
+      for (let i = 0; i < data.length; i++) {
+        const t = i / ctx.sampleRate;
+        if (scene === 'Lluvia') data[i] += (Math.random()-.5)*.25;
+        else if (cafe) data[i] *= 1.2+.3*Math.sin(3*t)+.24*Math.sin(5*t);
+        else if (!fire) data[i] *= .24;
+      }
+      // Short filtered bursts model page turns, pen strokes, ceramic taps and embers.
+      const count = fire ? 87 : pen ? 72 : cafe ? 14 : scene === 'Biblioteca' ? 4 : 0;
+      for (let i=0;i<count;i++) {
+        const start = Math.floor(Math.random()*data.length);
+        const duration = fire ? .025 : pen ? .06+Math.random()*.14 : cafe ? .14 : .54;
+        const hz = 750+Math.random()*390;
+        for (let j=0;j<duration*ctx.sampleRate;j++) {
+          const t = j/ctx.sampleRate, u = t/duration, noise = Math.random()-.5;
+          data[(start+j)%data.length] += cafe ? .16*Math.sin(2*Math.PI*hz*t)*Math.exp(-6*u)
+            : fire ? noise*Math.exp(-6*u) : noise*Math.sin(Math.PI*u)*(pen ? .32 : .19);
+        }
+      }
+    }
     if (underwater) {
       // Short, upward-sliding bubble resonances over the filtered water noise.
       for (let bubble = 0; bubble < 30; bubble++) {

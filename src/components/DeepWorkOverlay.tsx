@@ -86,6 +86,8 @@ export const DeepWorkOverlay: React.FC<DeepWorkOverlayProps> = ({
   onExit,
 }) => {
   const { isDark } = useThemePreference();
+  const editorial = document.documentElement.dataset.design === 'editorial';
+  const [scene, setScene] = useState('Lluvia');
   const [ambientOn, setAmbientOn] = useState(false);
   const [ambientVolume, setAmbientVolume] = useState(0.55);
   const [subtasks, setSubtasks] = useState<SubtaskItem[]>([]);
@@ -149,16 +151,16 @@ export const DeepWorkOverlay: React.FC<DeepWorkOverlayProps> = ({
   const toggleAmbient = () => {
     const next = !ambientOn;
     setAmbientOn(next);
-    setDeepWorkAmbientSound(next, ambientVolume);
+    setDeepWorkAmbientSound(next, ambientVolume, scene);
   };
 
   const handleVolumeChange = (val: number) => {
     setAmbientVolume(val);
     if (!ambientOn && val > 0) {
       setAmbientOn(true);
-      setDeepWorkAmbientSound(true, val);
+      setDeepWorkAmbientSound(true, val, scene);
     } else if (ambientOn) {
-      setDeepWorkAmbientSound(true, val);
+      setDeepWorkAmbientSound(true, val, scene);
     }
   };
 
@@ -181,7 +183,7 @@ export const DeepWorkOverlay: React.FC<DeepWorkOverlayProps> = ({
         </div>
       </header>
       <div className="zenCenter">
-        <div className="dial">
+        <div className="dial" data-final={secondsLeft <= 180}>
           <svg viewBox="0 0 280 280" aria-hidden="true">
             <defs>
               <linearGradient id="zenPaint" x1="0" y1="0" x2="0" y2="1">
@@ -313,7 +315,13 @@ export const DeepWorkOverlay: React.FC<DeepWorkOverlayProps> = ({
       </div>
       <footer>
         <div className="ambient">
-          Ambiente: {document.documentElement.dataset.design === "submarino" ? <>submarino <Waves /></> : <>lluvia suave <CloudRain /></>}
+          {editorial ? <select aria-label="Ambiente" value={scene} onChange={e => {
+            setScene(e.target.value);
+            if (ambientOn) {
+              setDeepWorkAmbientSound(false);
+              setDeepWorkAmbientSound(true, ambientVolume, e.target.value);
+            }
+          }}>{['Lluvia','Biblioteca','Cafetería','Chimenea','Escritura'].map(name => <option key={name}>{name}</option>)}</select> : <>Ambiente: {document.documentElement.dataset.design === "submarino" ? <>submarino <Waves /></> : <>lluvia suave <CloudRain /></>}</>}
           <Volume2 />
           <input
             aria-label="Volumen"
@@ -331,6 +339,7 @@ export const DeepWorkOverlay: React.FC<DeepWorkOverlayProps> = ({
             onClick={toggleAmbient}
           />
         </div>
+        {editorial && <label className="inkBell"><input type="checkbox" defaultChecked={localStorage.getItem('inkBell') !== 'off'} onChange={e => localStorage.setItem('inkBell', e.target.checked ? 'on' : 'off')} /> Campana</label>}
         <div className="dots">
           {[1, 2, 3, 4].map((i) => (
             <i key={i} data-on={i <= currentCycleIndex} />

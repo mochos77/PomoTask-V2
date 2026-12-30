@@ -1,3 +1,4 @@
+import { InkNotice, editorialNotice } from './components/Editorial';
 import { AuroraCompletion } from './components/AuroraCompletion';
 import { VisualTheme } from './components/VisualTheme';
 import {Pastel} from './components/Pastel';
@@ -2064,6 +2065,7 @@ export default function App() {
       dueDate,
       estimatedPomodoros: 2,
     });
+    editorialNotice('Creada', title);
   };
 
   const resolveGroupMeta = useCallback(
@@ -2138,6 +2140,7 @@ export default function App() {
       ...taskFields,
     });
 
+    editorialNotice('Creada', taskFields.title);
     // Remove converted event from local Google Calendar events immediately so it is never duplicated
     if (taskFields.googleEventId) {
       setGoogleEvents((prev) => prev.filter((item) => item.id !== taskFields.googleEventId));
@@ -2469,6 +2472,8 @@ export default function App() {
     if (isTransitionToCompleted && document.documentElement.dataset.design === 'aurora') {
       setCompletion({ title: patch.title ?? task.title, key: performance.now() });
     }
+    if (isTransitionToCompleted) editorialNotice('Completada', patch.title ?? task.title);
+    else if (!patch.status || patch.title !== undefined || patch.tagIds !== undefined) editorialNotice('Guardada', patch.title ?? task.title);
     const effectiveRecurrence =
       patch.recurrence !== undefined ? patch.recurrence : task.recurrence;
 
@@ -2590,6 +2595,7 @@ export default function App() {
         setConfirmState((prev) => (prev ? { ...prev, loading: true } : null));
         try {
           await deleteTaskItem(task);
+          editorialNotice('Eliminada', task.title);
           setSelectedTaskId(null);
           showToast('Tarea eliminada.');
         } finally {
@@ -2926,6 +2932,7 @@ export default function App() {
   const openNew = (day='')=>{setCreateInitialDraft(null);setCreateDefaultQuadrant('do');setCreateDefaultDate(day);setCreateModalOpen(true)};
   return (
     <div data-view={activeTab} className="studio flex min-h-screen">
+      <InkNotice />
       {completion && <AuroraCompletion key={completion.key} title={completion.title} dismiss={dismissCompletion} />}
       <aside className={`rail fixed inset-y-0 left-0 z-30 flex flex-col transition-transform ${mobileMenuOpen?'translate-x-0':'-translate-x-full'} ${(desktopSidebarOpen||board)?'lg:sticky lg:translate-x-0':'lg:fixed lg:-translate-x-full'}`}>
         <div className="brand"><button onClick={()=>{setActiveTab('today');setMobileMenuOpen(false)}}><span><Timer size={25}/></span><div>PomoTask<small>Colaboración &amp; Enfoque</small></div></button><button aria-label="Cerrar menú" className="lg:hidden" onClick={()=>setMobileMenuOpen(false)}><CloseNav size={20}/></button></div>
