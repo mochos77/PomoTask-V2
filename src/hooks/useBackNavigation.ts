@@ -17,6 +17,8 @@ export type NavTab =
   | 'collaborators'
   | 'assistant';
 
+export type PlanView = 'table' | 'kanban' | 'gantt' | 'calendar';
+
 export function useBackNavigation(
   activeTab: NavTab,
   setActiveTab: (tab: NavTab) => void,
@@ -27,22 +29,28 @@ export function useBackNavigation(
   // ==================== MOBILE GESTURE & BROWSER BACK NAVIGATION GUARD ====================
   // Keeps in-app back swipes closing drawers/modals/menus or returning to previous tabs,
   // and requires a second swipe within 2.2s on the home view before exiting the app.
-  const [history, setHistory] = useState({ userId, tabs: [activeTab], index: 0 });
+  const [plan, setPlan] = useState<PlanView>(() => {
+    const value = new URLSearchParams(location.search).get('plan');
+    return value === 'table' || value === 'gantt' || value === 'calendar' ? value : 'kanban';
+  });
+  const [history, setHistory] = useState({ userId, tabs: [{activeTab, plan}], index: 0 });
   useLayoutEffect(() => {
     setHistory(current => {
-      if (current.userId !== userId) return { userId, tabs: [activeTab], index: 0 };
-      if (current.tabs[current.index] === activeTab) return current;
-      const tabs = [...current.tabs.slice(0, current.index + 1), activeTab].slice(-50);
+      if (current.userId !== userId) return { userId, tabs: [{activeTab, plan}], index: 0 };
+      const entry = current.tabs[current.index];
+      if (entry.activeTab === activeTab && (activeTab !== 'planner' || entry.plan === plan)) return current;
+      const tabs = [...current.tabs.slice(0, current.index + 1), {activeTab, plan}].slice(-50);
       return { userId, tabs, index: tabs.length - 1 };
     });
-  }, [activeTab, userId]);
+  }, [activeTab, userId, plan]);
 
   function step(direction: -1 | 1) {
     const index = history.index + direction;
     const tab = history.tabs[index];
     if (!tab) return false;
     setHistory({ ...history, index });
-    setActiveTab(tab);
+    setActiveTab(tab.activeTab);
+    if (tab.activeTab === 'planner') setPlan(tab.plan);
     return true;
   }
 
@@ -117,7 +125,7 @@ export function useBackNavigation(
   }, [showToast, setActiveTab]);
 
   return {
-    back,
+    plan, setPlan, back,
     forward: () => step(1),
     canBack: history.index > 0 || overlays.some(Boolean),
     canForward: history.index < history.tabs.length - 1 && !overlays.some(Boolean),

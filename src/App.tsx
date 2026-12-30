@@ -3315,6 +3315,7 @@ export default function App() {
 
           {activeTab === 'planner' && (
             <MondayPlannerView
+              subView={navigation.plan} setSubView={navigation.setPlan}
               tasks={tasks}
               subtasksByTaskId={subtasksByTaskId}
               groupNameById={
@@ -3640,6 +3641,7 @@ export default function App() {
 
       {/* ==================== DEEP WORK OVERLAY ==================== */}
       <DeepWorkOverlay
+        historyControls={historyControls}
         work={settings.workMinutes||25} pauseMinutes={settings.shortBreakMinutes||5} open={deepWorkActive}
         mode={pomoMode}
         secondsLeft={pomoSecondsLeft}
@@ -3662,6 +3664,7 @@ export default function App() {
 
       {/* ==================== MODALS & DRAWERS ==================== */}
       <TaskDetailDrawer
+        historyControls={historyControls}
         task={selectedTask}
         allTasks={tasks}
         assignablePeople={drawerAssignablePeople}

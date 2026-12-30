@@ -81,6 +81,7 @@ import {
 export type AvatarLookupMap = Record<string, { displayName: string; photoUrl: string }>;
 
 interface TaskDetailDrawerProps {
+  historyControls?: React.ReactNode;
   task: TaskItem | null;
   allTasks?: TaskItem[];
   assignablePeople: AssignablePerson[];
@@ -136,6 +137,7 @@ interface TaskDetailDrawerProps {
 }
 
 export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
+  historyControls,
   task,
   allTasks = [],
   assignablePeople,
@@ -798,6 +800,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
         <Ocean />
         {/* Top Drawer Bar (Mockup #1) */}
         <header className="px-6 py-4 bg-white dark:bg-[#1C241F] border-b border-[#E4E0D5] dark:border-[#2C3730] flex flex-wrap items-center justify-between gap-3 shrink-0">
+          {historyControls}
           <div className="flex items-center gap-3 min-w-0">
             <UserAvatar
               name={avatarMap[task.assigneeId]?.displayName || task.assigneeName}

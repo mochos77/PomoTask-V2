@@ -157,11 +157,11 @@ html[data-design="submarino"] {
     background: linear-gradient(110deg, #086569, #167d82, #095967);
     background-size: 200%;
   }
-  & .studio:has([data-plan="calendar"], [data-plan="gantt"]) {
+  & .studio[data-view="planner"] {
     background: linear-gradient(#0219337d, #011628bf), var(--reef);
     background-attachment: fixed;
   }
-  & [data-plan]:is([data-plan="calendar"], [data-plan="gantt"]) {
+  & .studio [data-plan] {
     color: #eefbff;
     color-scheme: dark;
     & > div:first-child {
@@ -378,4 +378,66 @@ html[data-design="submarino"] {
     padding-inline: 4px;
     gap: 4px;
   }
+}
+
+html[data-design="submarino"] .studio[data-view="planner"] {
+  & .topbar {
+    --ink: #f2fcff;
+    --muted: #b6dce8;
+    --line: #95eaf23d;
+    color: var(--ink);
+    background: #08263bea;
+    border-bottom: var(--edge);
+    backdrop-filter: blur(16px);
+  }
+  & .topbar :is(.wordmark,.tabs button,.finder input,.headerTimer,.headerTimer small,.viewHistory) {
+    color: #e5fbff;
+  }
+  & .topbar :is(.finder,.finder input,.headerTimer,.viewHistory) {
+    background: #77d6ee17;
+    border-color: #92e5eb50;
+  }
+  & .finder input::placeholder, & .finder svg { color: #b2d8e8 }
+  & .plannerTabs button[aria-pressed=true] {
+    background: #216374;
+    box-shadow: inset 0 0 0 1px #8fffe59c;
+    color: #adffec;
+  }
+  & [data-plan]:is([data-plan=table],[data-plan=kanban]) {
+    & section {background: #092c43e8; border-color:#8de2ef42}
+    & :is(td,th,tr,thead,tbody,article,span,button,select,input,option) {
+      border-color:#98e7f32b;
+    }
+    & :is(table,thead,tbody,tr,th,td) {
+      color:#e3f8ff;
+      background:transparent;
+    }
+    & thead {background:#051e3585}
+    & tbody tr:hover {background:#6ee6eb12}
+    & :is(select,option, input, [class*="bg-white"], span[class*="bg-[#F"],span[class*="bg-[#E"]) {
+      background:#143f58;
+      color:#e6fbff;
+    }
+    & select:focus-visible {outline:2px solid #75ffe0}
+    & :is(h1,h2,h3,h4,strong,td button,td span, th,article button) {color:#eefbff}
+    & section > div:first-child h3 {color:#83f3db}
+    & td button:hover {color:#84ffe2}
+    & section > div:first-child {flex-wrap:wrap; gap:8px}
+    & section > div:first-child > div {flex-wrap:wrap}
+  }
+}
+.studio .zen header {flex-wrap:wrap;gap:8px}
+.studio .zen header .viewHistory {display:flex;gap:0;flex:none}
+.studio .zen header .viewHistory button {padding:0;display:grid;place-items:center;background:transparent;border:none}
+@media(max-width:620px){
+  .studio .zen header > div:nth-child(2){display:none}
+}
+.studio .taskPage header .viewHistory {width:fit-content;justify-self:start}
+html[data-design="submarino"] .studio[data-view="planner"] {
+  & [data-plan="table"] table {min-width:1020px}
+  & [data-plan="table"] td:nth-child(1) {min-width:210px}
+  & [data-plan="table"] td:nth-child(2) {min-width:164px}
+  & [data-plan="table"] td:nth-child(3) {min-width:190px}
+  & .topbar > button[aria-label], & [data-plan] svg.lucide-tag {color:#afe8ef}
+  & [data-plan] button[class*="bg-[#243B2B]"] {background:#125666;color:#d5fff8}
 }

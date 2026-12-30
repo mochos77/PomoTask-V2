@@ -60,7 +60,10 @@ import { TomatoIcon } from './TomatoIcon';
 import { TaskStatusSelect } from './TaskStatusSelect';
 import type { AvatarLookupMap } from './TaskDetailDrawer';
 
+type PlanView = import('../hooks/useBackNavigation').PlanView;
 interface MondayPlannerViewProps {
+  subView: PlanView;
+  setSubView: (view: PlanView) => void;
   tasks: TaskItem[];
   subtasksByTaskId?: Record<string, SubtaskItem[]>;
   groupNameById?: Record<string, string>;
@@ -129,6 +132,7 @@ function computeTaskPercent(task: TaskItem): number {
 }
 
 export const MondayPlannerView: React.FC<MondayPlannerViewProps> = ({
+  subView, setSubView,
   tasks,
   subtasksByTaskId = {},
   groupNameById,
@@ -165,10 +169,6 @@ export const MondayPlannerView: React.FC<MondayPlannerViewProps> = ({
   onDuplicateTask,
   onOpenTagManager,
 }) => {
-  const [subView, setSubView] = useState<'table' | 'kanban' | 'gantt' | 'calendar'>(() => {
-    const view = new URLSearchParams(location.search).get('plan');
-    return view === 'gantt' || view === 'calendar' ? view : 'kanban';
-  });
   const [tagFilter, setTagFilter] = useState<string>('all');
   const [memberFilter, setMemberFilter] = useState<string>('all');
   const [expandedTaskIds, setExpandedTaskIds] = useState<Record<string, boolean>>({});
@@ -396,6 +396,7 @@ export const MondayPlannerView: React.FC<MondayPlannerViewProps> = ({
                 return (
                   <button
                     key={view.id}
+                    aria-pressed={active}
                     type="button"
                     onClick={() => {
                       setSubView(view.id);
@@ -1149,7 +1150,7 @@ export const MondayPlannerView: React.FC<MondayPlannerViewProps> = ({
                         <span className="text-xs text-[#3E4840] dark:text-[#B0BCB2]">{qMeta.subtitle}</span>
                         <span className="text-xs text-[#C0BCB0]">·</span>
                         <span className="font-mono text-xs text-[#3E4840] dark:text-[#B0BCB2] tabular-nums">
-                          {rows.length} tareas
+                          {rows.length} {rows.length === 1 ? 'tarea' : 'tareas'}
                         </span>
                       </div>
                       <button

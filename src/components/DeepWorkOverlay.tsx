@@ -40,6 +40,7 @@ import {
 } from '../types/pomotask';
 
 interface DeepWorkOverlayProps {
+  historyControls?: React.ReactNode;
   work: number;
   pauseMinutes: number;
   open: boolean;
@@ -72,6 +73,7 @@ function formatClock(totalSec: number): string {
 }
 
 export const DeepWorkOverlay: React.FC<DeepWorkOverlayProps> = ({
+  historyControls,
   open,
   work,
   pauseMinutes,
@@ -200,6 +202,7 @@ export const DeepWorkOverlay: React.FC<DeepWorkOverlayProps> = ({
     <div className="zen" data-quiet={quiet} role="dialog" aria-label="Modo enfoque">
       <Ocean />
       <header>
+          {historyControls}
         <div>
           <b>◷　PomoTask</b>
           <span>Modo enfoque</span>
