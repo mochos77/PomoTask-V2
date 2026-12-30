@@ -1,3 +1,4 @@
+import { VisualTheme } from './VisualTheme';
 import { Timer } from 'lucide-react';
 import React, { useState } from 'react';
 import { Mail, Lock, User, AlertCircle, CheckCircle2 } from 'lucide-react';
@@ -66,7 +67,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       <section>
         <div className="splashLogo">
           <h1>
-            <span className="fruit" />P<Timer />
+            <span className="fruit" />P<Timer /><span className="editorial-o">o</span>
             mo<b>Task</b>
           </h1>
           <p>Modo Enfoque • Tu espacio para concentrarte y avanzar</p>
@@ -303,6 +304,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         </div>
 
         <footer className="max-w-[430px] w-full mx-auto pt-6 flex flex-wrap items-center justify-between gap-3 text-xs text-[#3E4840] dark:text-[#B4C0B6]">
+          <VisualTheme />
           <span>PomoTask · ES</span>
           <ThemeSelector
             preference={themePreference}

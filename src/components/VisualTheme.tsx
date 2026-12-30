@@ -3,10 +3,11 @@ import { useLayoutEffect, useState } from 'react';
 // Add each design here and scope its CSS to html[data-design="..."].
 const designs = [
   { id: 'aurora', name: 'Aurora', swatch: 'linear-gradient(125deg,#c0a2ed,#b8dcfa,#82dabe)' },
+  { id: 'editorial', name: 'Editorial', swatch: 'linear-gradient(120deg,#5d745f 38%,#faf6ea 38% 68%,#bd705a 68%)' },
 ];
 
-export function VisualTheme({ uid }: { uid: string }) {
-  const key = 'pomotask_design:' + uid;
+export function VisualTheme({ uid }: { uid?: string }) {
+  const key = uid ? 'pomotask_design:' + uid : 'pomotask_login_design';
   const [design, setDesign] = useState(() => {
     try {
       const saved = localStorage.getItem(key);
@@ -21,6 +22,7 @@ export function VisualTheme({ uid }: { uid: string }) {
     root.dataset.design = design.id;
     try {
       localStorage.setItem(key, design.id);
+      if (uid) localStorage.setItem('pomotask_login_design', design.id);
     } catch {
       // Keep the current design in memory when storage is unavailable.
     }

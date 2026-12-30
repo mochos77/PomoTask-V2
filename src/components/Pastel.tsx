@@ -294,7 +294,7 @@ export function Pastel(p: Props) {
                   {tags(p, t)}
                   <div className="cardmeta">
                     <span>
-                      🍅 {t.completedPomodoros}/{t.estimatedPomodoros} Pomodoros
+                      <span className="tomato-mark">🍅</span> {t.completedPomodoros}/{t.estimatedPomodoros} Pomodoros
                     </span>
                     <label title={'Cambiar estado · ' + t.assigneeName}>
                       {avatar(p, t)}
@@ -446,7 +446,7 @@ function Timeline(p: Props & { tools: React.ReactNode }) {
             <div>Tareas y fases</div>
             <div>Equipo</div>
             <div>Estado</div>
-            <div>🍅 Est.</div>
+            <div><span className="tomato-mark">🍅</span> Est.</div>
             <div>
               {Array.from({ length: 8 }, (_, i) => (
                 <span key={i}>
@@ -535,7 +535,7 @@ function Timeline(p: Props & { tools: React.ReactNode }) {
                         <span>
                           <em data-lane={lane(t)}>{states[lane(t)]}</em>
                         </span>
-                        <span>🍅 {t.estimatedPomodoros}</span>
+                        <span><span className="tomato-mark">🍅</span> {t.estimatedPomodoros}</span>
                         <span className="graph">
                           {a < 100 && b > 0 && (
                             <i
@@ -668,7 +668,7 @@ function Timebox(p: Props) {
               {t.title}
               {tags(p, t)}
             </button>
-            <span>{t.estimatedPomodoros} 🍅</span>
+            <span>{t.estimatedPomodoros} <span className="tomato-mark">🍅</span></span>
           </article>
         ))}
         {!visible.length && <p>Sin pendientes en este filtro.</p>}

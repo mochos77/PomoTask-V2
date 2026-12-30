@@ -1,0 +1,384 @@
+.editorial-o {
+  display: none;
+}
+html[data-design="editorial"] {
+  --serif: Georgia, "Times New Roman", serif;
+  --cream: #faf7ef;
+  --rule: #cdc5b5;
+  --sage: #526c58;
+  --rust: #ac5845;
+  --grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.76' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' opacity='.075' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+  & :is(.studio, .signin, .zen, .studio .taskPage, .studio .scenery) {
+    --ink: #24231e;
+    --pt-ink: #201f1b;
+    --muted: #666057;
+    --canvas: #f7f3e8;
+    --paper: var(--cream);
+    --line: var(--rule);
+    --hair: 1px solid var(--rule);
+    --rain: var(--sage);
+    --wash: #e6e9dc;
+    --mint: #acbba8;
+    --lilac: #ba7764;
+    --accent: var(--sage);
+    --lift: 0 3px 8px #59483414;
+    color: var(--ink);
+    background: var(--grain), var(--canvas);
+  }
+  &
+    :is(
+      h1,
+      h2,
+      h3,
+      h4,
+      .brand button div,
+      .wordmark,
+      .focusTile > button,
+      .focusTile strong,
+      .headerTimer,
+      .zen,
+      .zen strong,
+      .discussionTitle,
+      .taskPage > header:before
+    ) {
+    font-family: var(--serif);
+    color: #211f1b;
+    letter-spacing: -0.022em;
+  }
+  & .studio .brand button span,
+  & .studio .scenery:before {
+    background: none;
+    color: #222;
+    box-shadow: none;
+  }
+  & .studio .brand small {
+    font:
+      400 0.65em DM,
+      sans-serif;
+    letter-spacing: 0;
+  }
+  &
+    .studio
+    :is(
+      .rail,
+      .identity,
+      .topbar,
+      .finder,
+      .glassBtn,
+      .drop,
+      .focusTile,
+      .lanes article,
+      .chart,
+      .tlrow,
+      .boxes > section,
+      .boxes form,
+      .dayline,
+      .nudge,
+      .taskPage > header,
+      .taskPage form,
+      .taskPage section,
+      .headerTimer,
+      .spaces select,
+      .railtools > div,
+      .addOne
+    ) {
+    background: var(--cream);
+    border-color: var(--rule);
+    color: #25241f;
+    box-shadow: none;
+  }
+  & .studio :is(.focusTile, .nudge, .headerTimer, .boxes > section) {
+    box-shadow: 0 6px 15px #5948341c;
+    border: var(--hair);
+  }
+  & .rail .visual-theme select,
+  & .studio .rail nav button svg,
+  & .headerTimer svg {
+    color: var(--sage);
+  }
+  &
+    .studio
+    :is(
+      .rail nav button[aria-current],
+      .tabs button[aria-current],
+      .tabs button:hover
+    ) {
+    background: #ebe8dd;
+    color: #374e3a;
+    box-shadow: inset 0 -2px var(--sage);
+  }
+  &
+    .studio
+    :is(
+      .mintBtn,
+      .taskPage .grid > div > section:first-of-type > button.w-full,
+      .primary,
+      .scenery .controls button:first-child
+    ) {
+    background: var(--sage);
+    color: white;
+    border-color: #465b4b;
+  }
+  &
+    .studio
+    :is(
+      .lanes > section,
+      .chart .phase,
+      .switcher,
+      .lanes article:hover,
+      .tlrow:hover
+    ) {
+    background: #f6f2e9;
+    border-color: var(--rule);
+  }
+  & .studio :is(.chips > *, .tlrow em, .tlrow em[data-lane], .lanes h2 span) {
+    background: #ebd9d0;
+    color: #673a29;
+  }
+  &
+    .studio
+    :is(
+      .lanes > section:last-child .chips > *,
+      .lanes > section:last-child h2 span,
+      .tlrow em[data-lane="2"],
+      .headerTimer small,
+      .taskPage .grid > div:last-child > section:first-of-type
+    ) {
+    background: #e3e7da;
+    color: #364c3d;
+    border-color: #abb6a3;
+  }
+  & .lanes article footer {
+    border-top: 1px dotted var(--rule);
+  }
+  &
+    :is(
+      .faces,
+      .cardmeta label,
+      .identity img,
+      .cardmeta img,
+      .lanes .rounded-full
+    ) {
+    filter: grayscale(1) sepia(0.25);
+  }
+  & .focusTile > button svg {
+    color: var(--rust);
+  }
+  & .littleRing {
+    background: conic-gradient(var(--rust) 31%, #d4d6cb 0);
+  }
+  & .littleRing:before {
+    background: var(--cream);
+    border: 2px dotted #b9ac99;
+  }
+  & .littleRing button + button {
+    color: var(--sage);
+  }
+  & .tomato-mark {
+    filter: grayscale(1) sepia(0.45);
+  }
+  & .studio .graph i {
+    background: #a8bbab;
+    border: 1px solid #718276;
+    color: #23231f;
+  }
+  & .tlrow:has(em[data-lane="1"]) .graph i {
+    background: #e8b5a1;
+    border-color: #ae6e5b;
+  }
+  & .tlrow:has(em[data-lane="0"]) .graph i {
+    background: #edcfa9;
+    border-color: #b48960;
+  }
+  & .nowLine {
+    border-color: #839d8b;
+  }
+  & .nowLine span {
+    background: #e8ece4;
+    color: #354c3a;
+    border: 1px solid #82968a;
+  }
+  & .boxes article {
+    background: none;
+    border: none;
+    border-bottom: var(--hair);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  & .boxes :is(.slot button, .dayline button) {
+    background: #e4e7da;
+    border: 1px solid #a7b39e;
+    border-left: 5px solid #a7b39e;
+  }
+  & .boxes :is(.slot:nth-child(even) button, .dayline button:nth-child(even)) {
+    background: #f2eadd;
+    border-color: #cfbfa4;
+  }
+  & .boxes .switcher button[aria-pressed="true"] {
+    border: 1px solid var(--rust);
+    border-radius: 50%;
+    background: none;
+  }
+  & .boxes .chips button[aria-pressed="true"] {
+    background: #eeeade;
+    color: #222;
+  }
+  & .taskPage :is(input, textarea, select) {
+    background: #fcfaf4;
+    color: #24231e;
+    border-color: var(--rule);
+  }
+  & .studio .taskPage .grid > div > section:first-of-type {
+    background: var(--cream);
+    border: var(--hair);
+    box-shadow: none;
+  }
+  & .studio .taskPage .grid > div:last-child > section:first-of-type {
+    background: #e6e9dd;
+  }
+  & .zen {
+    font-family: var(--serif);
+  }
+  & .zen header {
+    border-bottom: var(--hair);
+  }
+  &
+    .zen
+    :is(
+      .dial,
+      .zenTask,
+      .ambient,
+      header span,
+      header button,
+      header > div > div,
+      .dial label,
+      .zenTask span,
+      .zenControls button:nth-child(2)
+    ) {
+    background: none;
+    color: #28261f;
+    border: 1px solid #847e72;
+    box-shadow: none;
+  }
+  & .zen .zenTask {
+    border-radius: 1px;
+  }
+  & .zen .dial {
+    border: 1.5px solid #36342f;
+    box-shadow:
+      inset 0 0 0 0.95vh #f8f5ed,
+      inset 0 0 0 calc(0.95vh + 1px) #3d3b32;
+  }
+  & .dial:before {
+    content: "";
+    position: absolute;
+    inset: 8%;
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+      #665f50 0 0.4deg,
+      transparent 0.4deg 6deg
+    );
+    mask: radial-gradient(closest-side, transparent 93%, black 94%);
+    pointer-events: none;
+  }
+  & .dial svg circle {
+    filter: none;
+    stroke: #a5ad98;
+  }
+  & .dial svg circle:first-of-type {
+    stroke: #ede9dd;
+  }
+  & .dial svg circle:last-child {
+    stroke: #3e4036;
+    stroke-width: 0.8;
+  }
+  & .dial:after {
+    content: "";
+    position: absolute;
+    inset: 6.7%;
+    border: 1px solid #48463d;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  & .zen .dots i {
+    background: none;
+    border: 1px solid #605e57;
+  }
+  & .zen .dots [data-on="true"],
+  & .ambient button[aria-checked="true"] {
+    background: #424036;
+  }
+  & .ambient input {
+    accent-color: #393832;
+    filter: grayscale(1);
+  }
+  & .signin > section:first-child {
+    background: none;
+  }
+  & .signin > section + section {
+    background: repeating-linear-gradient(
+      #faf7f1 0 calc(2.35vw - 1px),
+      #dfd9cd calc(2.35vw - 1px) 2.35vw
+    );
+    border-left: 1px solid var(--rule);
+  }
+  & .signin > section > img {
+    content: url("/editorial-team.png");
+    mix-blend-mode: multiply;
+  }
+  & .signin .authBox {
+    background: #faf7f0;
+    border: var(--hair);
+    border-radius: 1em;
+    box-shadow: 0 12px 28px #4f41262b;
+  }
+  & .signin .splashLogo :is(h1, b, p) {
+    color: #201f1a;
+    font-family: var(--serif);
+  }
+  & .splashLogo svg {
+    display: none;
+  }
+  & .editorial-o {
+    display: inline;
+  }
+  & .fruit {
+    border: 1.5px solid #644430;
+    background: radial-gradient(
+      circle at 30% 30%,
+      #ffd5ad,
+      #e47354 58%,
+      #b44e3f
+    );
+    transform: rotate(-8deg);
+  }
+  & .fruit:after {
+    background: #82916b;
+  }
+  &
+    .signin
+    :is(
+      .wordmark,
+      .providers button,
+      .authBox form input:not([type="checkbox"])
+    ) {
+    background: #fcf9f2 !important;
+    color: #26241e !important;
+    border: 1px solid var(--rule) !important;
+    border-radius: 0.5em;
+    box-shadow: none;
+  }
+  & .signin .authBox form button[type="submit"] {
+    background: #304f40;
+    box-shadow: none;
+  }
+  & .signin .authBox :is(p button, form button[type="button"]) {
+    color: #304f40;
+    text-decoration: underline;
+  }
+}
+.signin .visual-theme {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
