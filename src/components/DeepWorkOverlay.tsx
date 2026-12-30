@@ -1,3 +1,5 @@
+import {preference,remember,scenes} from '../lib/oceanAudio';
+import {seaPhase} from './SeaFeedback';
 import { Ocean } from './Ocean';
 import React, { useEffect, useState } from 'react';
 import {
@@ -10,7 +12,7 @@ import {
   BellOff,
   CheckSquare,
   Square,
-  CloudRain, Waves,
+  CloudRain,
   ChevronDown,
 } from 'lucide-react';
 import {
@@ -88,9 +90,34 @@ export const DeepWorkOverlay: React.FC<DeepWorkOverlayProps> = ({
 }) => {
   const { isDark } = useThemePreference();
   const editorial = document.documentElement.dataset.design === 'editorial';
-  const [scene, setScene] = useState('Lluvia');
+  const sea = document.documentElement.dataset.design === 'submarino';
+  const [paperScene,setPaperScene] = useState('Lluvia');
+  const [seaScene,setSeaScene] = useState(()=>preference('scene',scenes[0]));
+  const scene = sea ? seaScene : paperScene;
+  const [seaVolume,setSeaVolume] = useState(()=>Number(preference('volume','0.55')));
+  const [quiet,setQuiet] = useState(false);
+  useEffect(()=>{
+    if(!sea || !open || !isRunning){setQuiet(false);return;}
+    let timer:number;
+    const wake=()=>{
+      setQuiet(false);
+      window.clearTimeout(timer);
+      timer=window.setTimeout(()=>setQuiet(true),5000);
+    };
+    wake();
+    window.addEventListener('pointermove',wake);
+    window.addEventListener('pointerdown',wake);
+    window.addEventListener('keydown',wake);
+    return ()=>{
+      clearTimeout(timer);
+      window.removeEventListener('pointermove',wake);
+      window.removeEventListener('pointerdown',wake);
+      window.removeEventListener('keydown',wake);
+    };
+  },[sea,open,isRunning]);
   const [ambientOn, setAmbientOn] = useState(false);
-  const [ambientVolume, setAmbientVolume] = useState(0.55);
+  const [paperVolume, setAmbientVolume] = useState(0.55);
+  const ambientVolume=sea?seaVolume:paperVolume;
   const [subtasks, setSubtasks] = useState<SubtaskItem[]>([]);
   const [changingTask, setChangingTask] = useState(false);
 
@@ -156,7 +183,8 @@ export const DeepWorkOverlay: React.FC<DeepWorkOverlayProps> = ({
   };
 
   const handleVolumeChange = (val: number) => {
-    setAmbientVolume(val);
+    if(sea){setSeaVolume(val);remember('volume',String(val));}
+    else setAmbientVolume(val);
     if (!ambientOn && val > 0) {
       setAmbientOn(true);
       setDeepWorkAmbientSound(true, val, scene);
@@ -166,7 +194,7 @@ export const DeepWorkOverlay: React.FC<DeepWorkOverlayProps> = ({
   };
 
   return (
-    <div className="zen" role="dialog" aria-label="Modo enfoque">
+    <div className="zen" data-quiet={quiet} role="dialog" aria-label="Modo enfoque">
       <Ocean />
       <header>
         <div>
@@ -185,7 +213,7 @@ export const DeepWorkOverlay: React.FC<DeepWorkOverlayProps> = ({
         </div>
       </header>
       <div className="zenCenter">
-        <div className="dial" data-final={secondsLeft <= 180}>
+        <div className="dial" data-sea={seaPhase(mode,secondsLeft,totalSeconds,isRunning)} data-final={secondsLeft <= 180}>
           <svg viewBox="0 0 280 280" aria-hidden="true">
             <defs>
               <linearGradient id="zenPaint" x1="0" y1="0" x2="0" y2="1">
@@ -317,13 +345,14 @@ export const DeepWorkOverlay: React.FC<DeepWorkOverlayProps> = ({
       </div>
       <footer>
         <div className="ambient">
-          {editorial ? <select aria-label="Ambiente" value={scene} onChange={e => {
-            setScene(e.target.value);
+          {editorial || sea ? <select aria-label="Ambiente" value={scene} onChange={e => {
+            if(sea){setSeaScene(e.target.value);remember('scene',e.target.value);}
+            else setPaperScene(e.target.value);
             if (ambientOn) {
               setDeepWorkAmbientSound(false);
               setDeepWorkAmbientSound(true, ambientVolume, e.target.value);
             }
-          }}>{['Lluvia','Biblioteca','Cafetería','Chimenea','Escritura'].map(name => <option key={name}>{name}</option>)}</select> : <>Ambiente: {document.documentElement.dataset.design === "submarino" ? <>submarino <Waves /></> : <>lluvia suave <CloudRain /></>}</>}
+          }}>{(sea?scenes:['Lluvia','Biblioteca','Cafetería','Chimenea','Escritura']).map(name => <option key={name}>{name}</option>)}</select> : <>Ambiente: lluvia suave <CloudRain /></>}
           <Volume2 />
           <input
             aria-label="Volumen"
@@ -341,6 +370,10 @@ export const DeepWorkOverlay: React.FC<DeepWorkOverlayProps> = ({
             onClick={toggleAmbient}
           />
         </div>
+        {sea && <div className="seaOptions">
+          <label><input type="checkbox" defaultChecked={preference('fx','off')==='on'} onChange={e=>remember('fx',e.target.checked?'on':'off')}/> Sonido al completar</label>
+          {'vibrate' in navigator && <label><input type="checkbox" defaultChecked={preference('vibrate','off')==='on'} onChange={e=>remember('vibrate',e.target.checked?'on':'off')}/> Vibración</label>}
+        </div>}
         {editorial && <label className="inkBell"><input type="checkbox" defaultChecked={localStorage.getItem('inkBell') !== 'off'} onChange={e => localStorage.setItem('inkBell', e.target.checked ? 'on' : 'off')} /> Campana</label>}
         <div className="dots">
           {[1, 2, 3, 4].map((i) => (

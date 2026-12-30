@@ -1,3 +1,4 @@
+import {seaPhase} from './SeaFeedback';
 import { WheelField } from './WheelField';
 import React, { useState } from 'react';
 import {
@@ -227,7 +228,7 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
             ))}
           </div>
 
-          <div data-final={secondsLeft <= 180} className="pomo-clock relative w-64 h-64 flex items-center justify-center rounded-full bg-[#FAF8F3] dark:bg-[#171E1A] border border-[#ECE8DD] dark:border-[#2C3730]">
+          <div data-sea={seaPhase(mode,secondsLeft,totalSeconds,isRunning)} data-final={secondsLeft <= 180} className="pomo-clock relative w-64 h-64 flex items-center justify-center rounded-full bg-[#FAF8F3] dark:bg-[#171E1A] border border-[#ECE8DD] dark:border-[#2C3730]">
             <svg className="w-64 h-64 -rotate-90" viewBox="0 0 256 256">
               <circle
                 cx="128"

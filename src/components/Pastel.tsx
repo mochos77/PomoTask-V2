@@ -1,3 +1,4 @@
+import {seaPhase} from './SeaFeedback';
 import { InkLinks } from './Editorial';
 import { createPortal } from 'react-dom';
 import { GripVertical } from 'lucide-react';
@@ -98,7 +99,7 @@ function tags(p: Props, t: TaskItem) {
       {lane(t) === 2 ? (
         <span>Completada</span>
       ) : (
-        <span className={t.quadrant}>
+        <span key={t.quadrant} className={t.quadrant}>
           {t.status === 'in_review'
             ? 'En revisión'
             : {
@@ -257,7 +258,7 @@ export function Pastel(p: Props) {
             {p.mode === 'work' ? 'Sesión de enfoque' : 'Descanso'} · Pomodoro{' '}
             {p.cycle} de 4
           </p>
-          <div className="littleRing" data-final={p.seconds <= 180}>
+          <div className="littleRing" data-sea={seaPhase(p.mode,p.seconds,p.totalSeconds,p.running)} data-final={p.seconds <= 180}>
             <svg className="auroraRing" viewBox="0 0 100 100" aria-hidden="true">
               <defs><linearGradient id="miniPaint" x2="0" y2="1">
                 <stop stopColor="#78d9b4"/><stop offset=".55" stopColor="#89cedd"/><stop offset="1" stopColor="#b99ce8"/>

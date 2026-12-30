@@ -1,5 +1,6 @@
 import { Ocean } from './components/Ocean';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { SeaFeedback, seaNotice, sonarPulse } from './components/SeaFeedback';
 import { InkNotice, editorialNotice } from './components/Editorial';
 import { AuroraCompletion } from './components/AuroraCompletion';
 import { VisualTheme } from './components/VisualTheme';
@@ -13,6 +14,7 @@ import './pastel.css';
 import './editorial.css';
 import './submarino.css';
 import './aurora.css';
+import './seaMotion.css';
 import { useBackNavigation, type NavTab } from './hooks/useBackNavigation';
 import { EisenhowerMatrixView, PomodoroView, MondayPlannerView, MessagingView, GroupsRolesView, AnalyticsHistoryView, AiAssistantView, GtdInboxView, AutomationsView } from './views';
 import { useGoogleCalendar } from './hooks/useGoogleCalendar';
@@ -189,6 +191,11 @@ import { GtdContextManagerModal } from './components/GtdContextManagerModal';
 import { DuplicateTaskModal } from './components/DuplicateTaskModal';
 import { ThemeSelector } from './components/ThemeSelector';
 import { useThemePreference } from './lib/theme';
+
+function taskFeedback(action: Parameters<typeof editorialNotice>[0], title: string) {
+  editorialNotice(action, title);
+  seaNotice(action, title);
+}
 
 const NAV_ITEMS: Array<{ id: NavTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
   { id:'timebox', label:'Cubo Inbox', icon:Inbox },
@@ -540,6 +547,7 @@ export default function App() {
         if (initialNotifsLoadedRef.current && !deepWorkRef.current) {
           for (const item of list) {
             if (!item.read && !seenNotifIdsRef.current.has(item.id)) {
+              sonarPulse();
               triggerBrowserPushNotification(item.title, item.body);
             }
           }
@@ -1321,6 +1329,7 @@ export default function App() {
     pomoEndsAtMsRef.current = null;
     setPomoRunning(false);
     playPomodoroChime();
+    seaNotice(pomoMode === 'work' ? 'Pomodoro completado' : 'Descanso finalizado', pomoTask?.title || 'Sesión libre');
     const duration = getModeDurationMinutes(pomoMode);
 
     if (uid && emailVerified) {
@@ -2067,7 +2076,7 @@ export default function App() {
       dueDate,
       estimatedPomodoros: 2,
     });
-    editorialNotice('Creada', title);
+    taskFeedback('Creada', title);
   };
 
   const resolveGroupMeta = useCallback(
@@ -2142,7 +2151,7 @@ export default function App() {
       ...taskFields,
     });
 
-    editorialNotice('Creada', taskFields.title);
+    taskFeedback('Creada', taskFields.title);
     // Remove converted event from local Google Calendar events immediately so it is never duplicated
     if (taskFields.googleEventId) {
       setGoogleEvents((prev) => prev.filter((item) => item.id !== taskFields.googleEventId));
@@ -2474,8 +2483,8 @@ export default function App() {
     if (isTransitionToCompleted && document.documentElement.dataset.design === 'aurora') {
       setCompletion({ title: patch.title ?? task.title, key: performance.now() });
     }
-    if (isTransitionToCompleted) editorialNotice('Completada', patch.title ?? task.title);
-    else if (!patch.status || patch.title !== undefined || patch.tagIds !== undefined) editorialNotice('Guardada', patch.title ?? task.title);
+    if (isTransitionToCompleted) taskFeedback('Completada', patch.title ?? task.title);
+    else if (!patch.status || patch.title !== undefined || patch.tagIds !== undefined) taskFeedback('Guardada', patch.title ?? task.title);
     const effectiveRecurrence =
       patch.recurrence !== undefined ? patch.recurrence : task.recurrence;
 
@@ -2597,7 +2606,7 @@ export default function App() {
         setConfirmState((prev) => (prev ? { ...prev, loading: true } : null));
         try {
           await deleteTaskItem(task);
-          editorialNotice('Eliminada', task.title);
+          taskFeedback('Eliminada', task.title);
           setSelectedTaskId(null);
           showToast('Tarea eliminada.');
         } finally {
@@ -2946,6 +2955,7 @@ export default function App() {
     <div data-view={activeTab} className="studio flex min-h-screen">
       {!deepWorkActive && !selectedTaskId && <Ocean />}
       <InkNotice />
+      <SeaFeedback />
       {completion && <AuroraCompletion key={completion.key} title={completion.title} dismiss={dismissCompletion} />}
       <aside className={`rail fixed inset-y-0 left-0 z-30 flex flex-col transition-transform ${mobileMenuOpen?'translate-x-0':'-translate-x-full'} ${(desktopSidebarOpen||board)?'lg:sticky lg:translate-x-0':'lg:fixed lg:-translate-x-full'}`}>
         <div className="brand"><button onClick={()=>{setActiveTab('today');setMobileMenuOpen(false)}}><span><Timer size={25}/></span><div>PomoTask<small>Colaboración &amp; Enfoque</small></div></button><button aria-label="Cerrar menú" className="lg:hidden" onClick={()=>setMobileMenuOpen(false)}><CloseNav size={20}/></button></div>

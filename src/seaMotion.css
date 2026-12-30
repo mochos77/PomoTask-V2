@@ -1,0 +1,477 @@
+.seaFeedback {
+  display: none;
+}
+html[data-design="submarino"] {
+  & [data-sea] {
+    --beam: #72d6ff;
+  }
+  & [data-sea="paused"] {
+    --beam: #96b9d4;
+  }
+  & [data-sea="work"] {
+    --beam: #50ffdf;
+  }
+  & [data-sea="ending"] {
+    --beam: #c69aff;
+  }
+  & [data-sea="last"] {
+    --beam: #ff9d82;
+  }
+  & [data-sea="short_break"] {
+    --beam: #85ffb0;
+  }
+  & [data-sea="long_break"] {
+    --beam: #669aff;
+  }
+  & .studio .littleRing {
+    background: #0a3955a1;
+    box-shadow: 0 0 14px var(--beam);
+  }
+  & .littleRing > .auroraRing {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  & .zen .dial,
+  & .studio .pomo-clock {
+    background:
+      radial-gradient(ellipse at 36% 17%, #ceffff3b, transparent 51%),
+      linear-gradient(145deg, #103f58a8, #041e39dc);
+    border: 1px solid #abfcff6e;
+    box-shadow:
+      inset 0 0 36px #94edff36,
+      0 0 35px color-mix(in srgb, var(--beam) 30%, transparent);
+  }
+  & .studio .pomo-clock span:last-child,
+  & .zen .dial strong {
+    color: #fff;
+    text-shadow: 0 0 18px color-mix(in srgb, var(--beam) 52%, transparent);
+  }
+  & .studio .pomo-clock circle:first-child {
+    stroke: #ffffff32;
+  }
+  & .zen .dial svg circle[stroke-dashoffset],
+  & .studio :is(.littleRing, .pomo-clock) circle[stroke-dashoffset] {
+    stroke: var(--beam);
+    filter: drop-shadow(0 0 4px var(--beam));
+  }
+  & :is(.dial, .pomo-clock) circle[stroke-dashoffset] {
+    stroke-dashoffset: var(--remaining-offset);
+  }
+  & .zen .ambient select {
+    color: #effbff;
+    background: #062d46cc;
+    border: 1px solid #a2eeff55;
+    padding: 5px 7px;
+    border-radius: 8px;
+    max-width: 36vw;
+  }
+  & .zen .ambient {
+    max-width: 94vw;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0.48em 0.75em;
+  }
+  & .zen .ambient input {
+    min-width: 36px;
+  }
+  & .seaOptions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 10px;
+    font-size: 13px;
+  }
+  & .seaOptions label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  & .seaOptions input {
+    accent-color: #56e5de;
+  }
+  &
+    .zen[data-quiet="true"]
+    :is(header, footer, .zenTask, .zenControls):not(:focus-within) {
+    opacity: 0.55;
+  }
+  & .seaFeedback {
+    display: grid;
+    position: fixed;
+    z-index: 100000;
+    top: 44%;
+    left: 50%;
+    translate: -50% -50%;
+    pointer-events: none;
+    width: min(80vw, 340px);
+    text-align: center;
+    justify-items: center;
+    gap: 8px;
+    color: #f6ffff;
+    padding: 24px 18px;
+    border-radius: 24px;
+    border: 1px solid #8cf8ebac;
+    background: radial-gradient(ellipse at 50% 0, #16687ae8, #041d38f5 80%);
+    backdrop-filter: blur(15px);
+    box-shadow:
+      0 12px 42px #06173070,
+      0 0 29px #55f7e763,
+      inset 0 1px 5px #b9ffff57;
+    & strong {
+      font-size: 21px;
+      letter-spacing: -0.02em;
+    }
+    & span {
+      color: #bce3f6;
+      font-size: 14px;
+      max-width: 100%;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    & i {
+      display: none;
+    }
+  }
+  & .seaPearl {
+    position: relative;
+    width: 88px;
+    height: 88px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: white;
+    background:
+      radial-gradient(circle at 29% 19%, white, transparent 9%),
+      radial-gradient(circle at 44% 40%, #5de9cd77, #078484c9 59%, #aaffe5);
+    box-shadow:
+      inset 0 0 16px #b6ffffcc,
+      0 0 24px #43ffce9e;
+    border: 1px solid #bbffee;
+  }
+  & .seaFeedback[data-action="Guardada"] {
+    box-shadow: 0 0 32px #58ffd3b3;
+  }
+  & .seaFeedback[data-action="Eliminada"] {
+    border-color: #ffb59f;
+  }
+  & .auroraDock {
+    display: flex;
+    position: fixed;
+    z-index: 10000;
+    left: 3%;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    width: 94%;
+    gap: 6px;
+    padding: 7px;
+    background: #062639f5;
+    border: var(--edge);
+    border-radius: 15px;
+    color: white;
+  }
+  & .auroraDock > div {
+    flex: 1;
+    text-align: center;
+    padding: 18px 0;
+    background: #113e58;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  & .auroraDock [data-over="true"],
+  & .studio[data-view="board"] .lanes section[data-over="true"] {
+    box-shadow:
+      inset 0 0 0 2px #76ffee,
+      0 0 19px #69edff;
+  }
+  & .lanes article[data-moving="true"] {
+    opacity: 0.68;
+  }
+  @media (any-pointer: coarse) {
+    & .auroraGrip {
+      display: grid;
+      float: right;
+      place-items: center;
+      width: 40px;
+      height: 42px;
+      margin: -8px -8px 0 0;
+      touch-action: none;
+      user-select: none;
+      color: #275571;
+    }
+    & .lanes .cardtitle {
+      width: calc(100% - 34px);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .zen :is(header, footer, .zenTask, .zenControls) {
+      transition: opacity 0.7s;
+    }
+    & [data-sea] circle[stroke-dashoffset] {
+      transition:
+        stroke-dashoffset 0.94s linear,
+        stroke 0.6s;
+    }
+    & .zen .dial:not([data-sea="paused"])::after {
+      content: "";
+      position: absolute;
+      inset: 1%;
+      border-radius: 50%;
+      pointer-events: none;
+      background:
+        radial-gradient(
+          circle at 50% 1.5%,
+          white 0 2px,
+          var(--beam) 3px,
+          transparent 6px
+        ),
+        radial-gradient(circle at 50% 98.5%, var(--beam), transparent 5px);
+      animation: sea-turn 13s linear infinite;
+    }
+    & .zen .dial:not([data-sea="paused"])::before {
+      content: "";
+      position: absolute;
+      inset: 4%;
+      border-radius: 50%;
+      box-shadow: inset 0 0 26px var(--beam);
+      opacity: 0.18;
+      animation: sea-pulse 3s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    & .seaWave,
+    & .seaTrail,
+    & .seaFeedback i,
+    & .seaPearl:after {
+      pointer-events: none;
+      display: block;
+      border-radius: 50%;
+      aspect-ratio: 1;
+      border: 1px solid #9efff7;
+      box-shadow:
+        0 0 8px #39f8e8b5,
+        inset 0 0 5px #ceffff96;
+    }
+    & .seaWave,
+    & .seaTrail {
+      position: fixed;
+      z-index: 100001;
+      translate: -50% -50%;
+      width: 18px;
+      animation: sea-wave 0.57s ease-out forwards;
+    }
+    & .seaTrail,
+    & .seaFeedback i {
+      background:
+        radial-gradient(circle at 32% 25%, white, transparent 21%),
+        linear-gradient(150deg, #8af1ff55, transparent);
+      animation: sea-rise 0.78s ease-out both;
+    }
+    & .seaTrail {
+      width: 10px;
+    }
+    & .seaFeedback i {
+      position: absolute;
+      bottom: 0;
+    }
+    & .seaFeedback {
+      animation:
+        sea-arrive 0.36s ease-out,
+        sea-out 0.32s 1.13s forwards;
+    }
+    & .seaFeedback[data-success="true"] {
+      animation:
+        sea-arrive 0.36s ease-out,
+        sea-out 0.55s 1.95s forwards;
+    }
+    & .seaPearl:after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      animation: sea-wave 1.1s ease-out forwards;
+    }
+    & .seaPearl path {
+      stroke-dasharray: 32;
+      animation: sea-check 0.55s 0.25s both;
+    }
+    & .studio main > div,
+    & .lanes article,
+    & .taskPage {
+      animation: sea-arrive 0.37s ease-out;
+    }
+    & .lanes article[data-moving="true"] {
+      translate: 0 -4px;
+      rotate: -1.5deg;
+    }
+    & .studio .lanes section article[data-completed="true"] {
+      animation: sea-flash 0.95s;
+    }
+    & .chips span {
+      animation: sea-flash 0.65s;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & [data-sea] circle {
+      transition: none;
+    }
+  }
+}
+@keyframes sea-check {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sea-flash {
+  35% {
+    box-shadow:
+      0 0 16px #41fdd0,
+      inset 0 0 10px #76ffeb;
+  }
+}
+@keyframes sea-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes sea-out {
+  to {
+    opacity: 0;
+    transform: translateY(-32px) scale(0.94);
+  }
+}
+@keyframes sea-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.25);
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(16px, -245px);
+    opacity: 0;
+  }
+}
+@keyframes sea-wave {
+  from {
+    scale: 0.4;
+  }
+  to {
+    scale: 3.4;
+    opacity: 0;
+  }
+}
+@keyframes sea-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes sea-pulse {
+  to {
+    opacity: 0.43;
+  }
+}
+html[data-design="submarino"] {
+  & .zen footer {
+    background: linear-gradient(120deg, #061729b8, #0e3348c9);
+    padding: 9px 12px;
+    border-radius: 20px;
+    box-shadow: 0 4px 24px #01192730;
+  }
+  & .zen .zenControls {
+    border-radius: 14px;
+    background: #021e364d;
+  }
+  & .zen .ambient {
+    margin: auto;
+  }
+  & .zen .ambient button[aria-checked="false"] {
+    background: #445f73;
+  }
+  & .zen .ambient button[aria-checked="true"] {
+    background: #1ba98d;
+  }
+  & .zen .seaOptions input {
+    width: 16px;
+    height: 16px;
+  }
+  & .zen .dots {
+    margin: 9px auto;
+  }
+  & .zen .dots i[data-on="true"] {
+    box-shadow: 0 0 10px #63ffde;
+  }
+  & .seaFeedback i:nth-child(even) {
+    left: auto;
+    right: 1%;
+  }
+  & .seaFeedback i:nth-child(odd) {
+    left: 0;
+  }
+  & .seaFeedback i:nth-child(3n) {
+    margin-inline: 7%;
+  }
+  & .seaFeedback i:nth-child(5n) {
+    margin-inline: -5%;
+  }
+  @media (max-width: 480px) {
+    & .zen {
+      padding: 12px 8px;
+      gap: 14px;
+    }
+    & .zen footer {
+      padding: 8px;
+    }
+    & .zen .ambient {
+      max-width: 88vw;
+    }
+    & .zen .seaOptions {
+      font-size: 12px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .seaFeedback i:nth-child(odd) {
+      animation-name: sea-left;
+    }
+    & .seaFeedback[data-action="Eliminada"] {
+      animation: sea-dissolve 1.45s both;
+    }
+    & .studio .lanes article:has(.chips .do) {
+      border-left: 3px solid #ff9985;
+    }
+    & .studio .rail nav button[aria-current] {
+      animation: sea-flash 0.7s;
+    }
+  }
+}
+@keyframes sea-left {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.25);
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(-25px, -240px);
+  }
+}
+@keyframes sea-dissolve {
+  60% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(-20px);
+  }
+}

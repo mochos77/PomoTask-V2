@@ -1,3 +1,4 @@
+import { oceanBuffer } from './oceanAudio';
 import type {
   GoogleCalendarEvent,
   GoogleCalendarListEntry,
@@ -541,16 +542,7 @@ export function setDeepWorkAmbientSound(enabled: boolean, volume = 0.55, scene =
       }
     }
     if (underwater) {
-      // Short, upward-sliding bubble resonances over the filtered water noise.
-      for (let bubble = 0; bubble < 30; bubble++) {
-        const start = Math.floor(Math.random() * bufferSize);
-        const hz = 190 + 360 * Math.random();
-        for (let j = 0; j < ctx.sampleRate * 0.18; j++) {
-          const t = j / ctx.sampleRate;
-          data[(start + j) % bufferSize] += 0.14 * Math.exp(-35*t) *
-            Math.sin(2*Math.PI*hz*t*(1+1.8*t));
-        }
-      }
+      filter.frequency.value = oceanBuffer(data,ctx.sampleRate,scene);
       const swell = ctx.createOscillator();
       const depth = ctx.createGain();
       swell.frequency.value = 0.11;
