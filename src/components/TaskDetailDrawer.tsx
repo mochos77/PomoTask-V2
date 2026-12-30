@@ -1,3 +1,4 @@
+import { Ocean } from './Ocean';
 import { WheelField } from './WheelField';
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -794,6 +795,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
         className="taskPage w-full max-w-5xl bg-[#FAF8F3] dark:bg-[#171E1A] h-full border-l border-[#E4E0D5] dark:border-[#2C3730] shadow-2xl flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
+        <Ocean />
         {/* Top Drawer Bar (Mockup #1) */}
         <header className="px-6 py-4 bg-white dark:bg-[#1C241F] border-b border-[#E4E0D5] dark:border-[#2C3730] flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">

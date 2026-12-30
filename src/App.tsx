@@ -1,3 +1,4 @@
+import { Ocean } from './components/Ocean';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { InkNotice, editorialNotice } from './components/Editorial';
 import { AuroraCompletion } from './components/AuroraCompletion';
@@ -2943,6 +2944,7 @@ export default function App() {
   const openNew = (day='')=>{setCreateInitialDraft(null);setCreateDefaultQuadrant('do');setCreateDefaultDate(day);setCreateModalOpen(true)};
   return (
     <div data-view={activeTab} className="studio flex min-h-screen">
+      {!deepWorkActive && !selectedTaskId && <Ocean />}
       <InkNotice />
       {completion && <AuroraCompletion key={completion.key} title={completion.title} dismiss={dismissCompletion} />}
       <aside className={`rail fixed inset-y-0 left-0 z-30 flex flex-col transition-transform ${mobileMenuOpen?'translate-x-0':'-translate-x-full'} ${(desktopSidebarOpen||board)?'lg:sticky lg:translate-x-0':'lg:fixed lg:-translate-x-full'}`}>

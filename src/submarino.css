@@ -423,3 +423,145 @@ html[data-design=submarino] .timeline .tlrow em {color:#fff1be;background:#6b503
 html[data-design=submarino] .timeline em[data-lane="1"] {color:#c4efff;background:#14506a}
 html[data-design=submarino] .timeline em[data-lane="2"] {color:#baffdf;background:#126050}
 html[data-design=submarino] .studio .taskPage .grid span.font-mono {color:#123748}
+
+.oceanLife {
+  display: none;
+}
+html[data-design="submarino"] {
+  & :is(.studio, .zen, .taskPage) {
+    isolation: isolate;
+  }
+  & .oceanLife {
+    display: block;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -1;
+  }
+  & .studio[data-view="board"] main {
+    backdrop-filter: none;
+  }
+  & .studio[data-view="board"] {
+    background: linear-gradient(#bbe9fa98, #bfe5f3ab), var(--reef);
+    background-attachment: fixed;
+  }
+  & .studio[data-view="board"] :is(.focusTile, .lanes > section) {
+    background: #dbf4ff73;
+    backdrop-filter: blur(5px);
+    border: 1px solid #e6ffff8c;
+  }
+  & .studio[data-view="board"] .lanes article {
+    background: #f0faffd9;
+    color: #102739;
+  }
+  & .studio[data-view="board"] .lanes .inwork {
+    box-shadow: 0 0 18px #6affdf87;
+    border-color: #8affee;
+  }
+  &
+    .studio[data-view="board"]
+    :is(.crumb, .focusTile p, .lanes article footer, .cardmeta) {
+    color: #244358;
+  }
+  & .studio .viewHistory {
+    border-color: currentColor;
+  }
+  & .zen .dial {
+    background: #0c34588f;
+    box-shadow:
+      inset 0 0 28px #72ffe025,
+      0 0 30px #43e9ec22;
+  }
+  @media (max-width: 1023px) {
+    & .studio .rail {
+      color: #effbff;
+      --ink: #effbff;
+      --muted: #c4dae4;
+    }
+    &
+      .studio
+      .rail
+      :is(
+        .visual-theme select,
+        nav button svg,
+        small,
+        .brand button,
+        .railtools button,
+        .spaces select,
+        nav button
+      ) {
+      color: #effbff;
+    }
+    & .studio .rail :is(.identity, .spaces select, .railtools > div) {
+      background: #16415a;
+      color: white;
+    }
+    & .studio .rail nav button[aria-current],
+    & .studio .rail nav button:hover {
+      background: #155767;
+      color: #baffef;
+    }
+    & .studio .rail option {
+      background: #0c3147;
+      color: white;
+    }
+  }
+}
+
+html[data-design="submarino"] {
+  & .studio[data-view] > aside.rail {
+    background: #dbedf8ed;
+    backdrop-filter: none;
+  }
+  & .studio:is([data-view="timeline"], [data-view="timebox"]) .topbar,
+  & .zen header {
+    text-shadow: 0 1px 3px #02182b;
+  }
+  & .studio .timeline .tltools {
+    text-shadow: 0 1px 3px #02182b;
+  }
+  & .studio .boxes .slot button {
+    color: #082635;
+    text-shadow: none;
+  }
+  & .studio[data-view="board"] .lanes article.inwork {
+    box-shadow: 0 0 16px #6bffecab;
+  }
+  & .studio[data-view="board"] .focusTile > button svg {
+    color: #175871;
+  }
+  & .zen header > div > div {
+    background-color: #041e39a8;
+  }
+  @media (max-width: 1023px) {
+    & .studio[data-view] > aside.rail {
+      background: linear-gradient(160deg, #0b3147, #071b31);
+      box-shadow: 10px 0 30px #0004;
+    }
+    &
+      .studio
+      .rail
+      :is(
+        .visual-theme,
+        .identity,
+        .identity button,
+        .railtools svg,
+        .spaces svg
+      ) {
+      color: #e4fbff;
+    }
+    & .studio .rail .railtools button[aria-pressed="true"] {
+      background: #1b6172;
+    }
+    & .studio .timeline .tltools {
+      background: #0529417d;
+      border-radius: 12px;
+      padding: 10px;
+    }
+    & .zen {
+      background: linear-gradient(#01233880, transparent 30%), var(--reef);
+    }
+  }
+}

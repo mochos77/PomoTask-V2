@@ -1,3 +1,4 @@
+import { Ocean } from './Ocean';
 import React, { useEffect, useState } from 'react';
 import {
   Play,
@@ -166,6 +167,7 @@ export const DeepWorkOverlay: React.FC<DeepWorkOverlayProps> = ({
 
   return (
     <div className="zen" role="dialog" aria-label="Modo enfoque">
+      <Ocean />
       <header>
         <div>
           <b>◷　PomoTask</b>
