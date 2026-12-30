@@ -200,7 +200,7 @@ export const EisenhowerMatrixView: React.FC<EisenhowerMatrixViewProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="matrixFilters flex flex-wrap items-center gap-2">
           <div className="relative">
             <Search className="w-3.5 h-3.5 text-[#455047] dark:text-[#A8B5AA] absolute left-3 top-1/2 -translate-y-1/2" />
             <input

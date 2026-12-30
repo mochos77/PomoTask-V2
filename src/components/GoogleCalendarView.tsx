@@ -1062,6 +1062,7 @@ export const GoogleCalendarView: React.FC<GoogleCalendarViewProps> = ({
               <button
                 key={opt.id}
                 type="button"
+                aria-pressed={calMode === opt.id}
                 onClick={() => setCalMode(opt.id)}
                 className={`px-3 py-1.5 font-medium rounded-lg transition-colors whitespace-nowrap ${
                   calMode === opt.id
