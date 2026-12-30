@@ -790,7 +790,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
       }}
     >
       <div
-        className="w-full max-w-5xl bg-[#FAF8F3] dark:bg-[#171E1A] h-full border-l border-[#E4E0D5] dark:border-[#2C3730] shadow-2xl flex flex-col overflow-hidden"
+        className="taskPage w-full max-w-5xl bg-[#FAF8F3] dark:bg-[#171E1A] h-full border-l border-[#E4E0D5] dark:border-[#2C3730] shadow-2xl flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Drawer Bar (Mockup #1) */}
@@ -919,11 +919,12 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
           </div>
         </header>
 
-        {/* 2-Column Editorial Detail Canvas */}
+        {/* Task workspace */}
         <div className="flex-1 overflow-y-auto p-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* LEFT COLUMN (7 cols): Title, Tags, Pomodoro Card, Metadata Form, Description, Subtasks, Drive Attachments */}
             <div className="lg:col-span-7 space-y-5">
+              <div className="detailTitle"><h1>{task.title}</h1><div className="chips"><span>{task.assigneeName}</span><span>{task.status==='completed'?'Hecho':task.status==='pending'?'Pendiente':task.status==='in_review'?'En revisión':'En proceso'}</span>{task.isUrgent&&<span className="do">Prioridad alta</span>}{tags.filter(t=>task.tagIds?.includes(t.id)).map(t=><span key={t.id}>{t.name}</span>)}</div><p>Entrega · {task.dueDate||'Sin fecha'} {task.startTime}</p></div>
               {/* Workspace Mover */}
               {canDeleteTask && !isArchived && onMoveTaskToWorkspace && groupRefs.length > 0 && (
                 <div className="p-3.5 bg-white dark:bg-[#1C241F] border border-[#E4E0D5] dark:border-[#2C3730] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -2075,7 +2076,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
               ) : (
                 <section className="bg-[#EDF3EE] dark:bg-[#1D2E23] border border-[#C7DEC9] dark:border-[#334D3C] rounded-2xl p-5 space-y-2">
                   <h4 className="font-display text-sm font-bold text-[#121814] dark:text-[#F1F4F1]">
-                    Pulso de la Tarea
+                    ✧ Resumen de la tarea
                   </h4>
                   <p className="text-xs text-[#2F4335] leading-relaxed">
                     Avance Pomodoro del {pomoPercent}% ({completedPoms}/{totalPoms} bloques) ·{' '}
@@ -2084,11 +2085,11 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
                 </section>
               )}
 
-              {/* Team Discussion & Collaboration Card (Mockup #1) */}
+              <h2 className="discussionTitle">Discusión y colaboración</h2>
               <section className="bg-white dark:bg-[#1C241F] border border-[#E4E0D5] dark:border-[#2C3730] rounded-2xl p-5 space-y-4 shadow-[0_2px_10px_rgba(31,39,33,0.03)]">
                 <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#EFECE4] dark:border-[#27322B]">
                   <h4 className="font-display text-sm font-bold text-[#121814] dark:text-[#F1F4F1]">
-                    Discusión y Colaboración ({comments.length})
+                    Comentarios ({comments.length})
                   </h4>
                 </div>
 

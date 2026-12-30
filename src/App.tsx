@@ -1,7 +1,10 @@
+import {Pastel} from './components/Pastel';
+import {Folder,ChartNoAxesGantt,CalendarRange} from 'lucide-react';
 import { addDaysToDateKey } from './lib/recurrence';
 import { Sunrise, CircleCheckBig, ChevronDown, PanelLeft, X as CloseNav } from 'lucide-react';
 import { Today } from './components/Today';
 import './day.css';
+import './pastel.css';
 import { useBackNavigation, type NavTab } from './hooks/useBackNavigation';
 import { EisenhowerMatrixView, PomodoroView, MondayPlannerView, MessagingView, GroupsRolesView, AnalyticsHistoryView, AiAssistantView, GtdInboxView, AutomationsView } from './views';
 import { useGoogleCalendar } from './hooks/useGoogleCalendar';
@@ -180,6 +183,9 @@ import { ThemeSelector } from './components/ThemeSelector';
 import { useThemePreference } from './lib/theme';
 
 const NAV_ITEMS: Array<{ id: NavTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
+  { id:'timebox', label:'Cubo Inbox', icon:Inbox },
+  { id:'board', label:'Proyectos', icon:Folder },
+  { id:'timeline', label:'Cronograma', icon:ChartNoAxesGantt },
   { id: 'today', label: 'Mi día', icon: Sunrise },
   { id: 'inbox', label: 'Bandeja GTD', icon: Inbox },
   { id: 'eisenhower', label: 'Matriz Eisenhower', icon: LayoutGrid },
@@ -218,9 +224,10 @@ export default function App() {
   const [isGlobalAdmin, setIsGlobalAdmin] = useState(false);
 
   const [dayOffset, setDayOffset] = useState(0);
-  const [activeTab, setActiveTab] = useState<NavTab>('today');
+  const [moreViews,setMoreViews]=useState(false);
+  const [activeTab, setActiveTab] = useState<NavTab>(()=>{const key=new URLSearchParams(location.search).get('vista'); return NAV_ITEMS.find(t=>t.id===key)?.id||'board'});
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
+  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(false);
 
   // Workspace scope: 'all', 'personal', or a specific groupId
   const [workspaceMode, setWorkspaceMode] = useState<'all' | 'personal' | string>('personal');
@@ -257,7 +264,7 @@ export default function App() {
   } = useGoogleCalendar(googleToken, setGoogleToken);
 
   // Selected task drawer, create modal, tag manager, GTD context manager & profile avatar studio
-  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
+  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(()=>new URLSearchParams(location.search).get('task'));
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [createDefaultQuadrant, setCreateDefaultQuadrant] = useState<EisenhowerQuadrant>('do');
   const [createDefaultDate, setCreateDefaultDate] = useState('');
@@ -295,7 +302,7 @@ export default function App() {
   const [pomoTaskId, setPomoTaskId] = useState<string | null>(null);
   const pomoEndsAtMsRef = useRef<number | null>(null);
   const pomoHydratedUidRef = useRef<string | null>(null);
-  const [deepWorkActive, setDeepWorkActive] = useState(false);
+  const [deepWorkActive, setDeepWorkActive] = useState(()=>new URLSearchParams(location.search).get('vista')==='focus');
   const [pushPermission, setPushPermission] = useState<NotificationPermission>(() =>
     typeof Notification !== 'undefined' ? Notification.permission : 'default'
   );
@@ -2904,21 +2911,27 @@ export default function App() {
     );
   }
 
+  const board = activeTab==='board';
+  const cycle = todaySessions.filter(s=>s.mode==='work').length%4+1;
+  const openNew = (day='')=>{setCreateInitialDraft(null);setCreateDefaultQuadrant('do');setCreateDefaultDate(day);setCreateModalOpen(true)};
   return (
-    <div className="studio flex min-h-screen">
-      <aside className={`rail fixed inset-y-0 left-0 z-30 flex flex-col transition-transform ${mobileMenuOpen?'translate-x-0':'-translate-x-full'} ${desktopSidebarOpen?'lg:sticky lg:translate-x-0':'lg:fixed lg:-translate-x-full'}`}>
-        <div className="brand"><button onClick={()=>{setActiveTab('today');setMobileMenuOpen(false)}}><span><CircleCheckBig size={23} strokeWidth={2.6}/></span>PomoTask</button><button aria-label="Cerrar menú" className="lg:hidden" onClick={()=>setMobileMenuOpen(false)}><CloseNav size={20}/></button></div>
+    <div data-view={activeTab} className="studio flex min-h-screen">
+      <aside className={`rail fixed inset-y-0 left-0 z-30 flex flex-col transition-transform ${mobileMenuOpen?'translate-x-0':'-translate-x-full'} ${(desktopSidebarOpen||board)?'lg:sticky lg:translate-x-0':'lg:fixed lg:-translate-x-full'}`}>
+        <div className="brand"><button onClick={()=>{setActiveTab('today');setMobileMenuOpen(false)}}><span><Timer size={25}/></span><div>PomoTask<small>Colaboración &amp; Enfoque</small></div></button><button aria-label="Cerrar menú" className="lg:hidden" onClick={()=>setMobileMenuOpen(false)}><CloseNav size={20}/></button></div>
         <div className="spaces"><select aria-label="Espacio de trabajo" value={workspaceMode} onChange={e=>setWorkspaceMode(e.target.value)}>
         <option value="all">Todos los espacios</option><option value="personal">Espacio personal</option>
         {groupRefs.map(g=><option key={g.groupId} value={g.groupId}>{g.groupName}</option>)}</select><ChevronDown size={15}/></div>
         <nav>
           {visibleNavItems.map((item) => {
+            if(activeTab==='board' && item.id==='today' && !moreViews)
+              return <button key="more" onClick={()=>setMoreViews(true)}><ChevronDown size={18}/>Más vistas</button>;
+            if(activeTab==='board' && !moreViews && ['inbox','planner','automations','pomodoro','analytics','eisenhower'].includes(item.id)) return null;
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (
               <React.Fragment key={item.id}>
-              {item.id==='today'&&<small>Organización</small>}
-              {item.id==='chat'&&<small>Equipo</small>}
+              
+              {item.id==='chat'&&<small>Equipos</small>}
               <button aria-current={active?'page':undefined} onClick={()=>{
                 setActiveTab(item.id);setMobileMenuOpen(false);
                 if(item.id==='gcalendar'&&googleToken&&!googleEvents.length)void handleRefreshGoogleEvents(new Date());
@@ -2945,6 +2958,7 @@ export default function App() {
               </button></React.Fragment>
             );
           })}
+          {activeTab==='board' && moreViews && <button onClick={()=>setMoreViews(false)}>Menos vistas</button>}
         </nav>
         <div className="railtools">
           <button onClick={()=>{setMobileMenuOpen(false);setTagManagerOpen(true)}}><Tag size={17}/>Etiquetas</button>
@@ -2966,7 +2980,12 @@ export default function App() {
       <div className="flex-1 flex flex-col min-w-0">
         <header className="topbar sticky top-0 z-10">
           <button className="lg:hidden" aria-label="Abrir navegación" onClick={()=>setMobileMenuOpen(true)}><Menu size={21}/></button>
-          <button className="hidden lg:block" aria-label="Alternar menú lateral" onClick={()=>setDesktopSidebarOpen(v=>!v)}><PanelLeft size={19}/></button>
+          <button className="wordmark" onClick={()=>setActiveTab('board')}><Timer/>PomoTask</button>
+          <button className="hidden lg:block" aria-label="Alternar menú lateral"  onClick={()=>setDesktopSidebarOpen(v=>!v)}><PanelLeft size={19}/></button>
+            <nav className="tabs">
+            {([['timebox','Inbox'],['today','Mi día'],['board','Proyectos'],['timeline','Cronograma'],['analytics','Estadísticas']] as const).map(([id,name])=><button key={id} aria-current={activeTab===id?'page':undefined} onClick={()=>setActiveTab(id)}>{name}</button>)}
+            </nav>
+            <button className="headerTimer" onClick={()=>setDeepWorkActive(true)}><Timer/>{String(Math.floor(pomoSecondsLeft/60)).padStart(2,'0')}:{String(pomoSecondsLeft%60).padStart(2,'0')} <small>{pomoMode==='work'?'Enfoque':'Pausa'} · {cycle}/4 🍅</small></button>
             {/* Global Task Quick Search */}
             <div className="relative finder">
               <Search className="w-3.5 h-3.5 text-[#455047] dark:text-[#A8B5AA] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -3013,8 +3032,6 @@ export default function App() {
             </div>
 
           <div className="bar-actions">
-          {activeTab!=='today'&&<button className="mini-timer" onClick={togglePomodoroRun}><Timer size={16}/>{Math.floor(pomoSecondsLeft/60)}:{String(pomoSecondsLeft%60).padStart(2,'0')} {pomoRunning?'Pausar':'Iniciar'}</button>}
-          <button title="Modo enfoque" className="hidden sm:block" onClick={()=>setDeepWorkActive(true)}><Focus size={19}/></button>
             {/* Real-time Notifications Bell */}
             <div className="relative">
               <button
@@ -3118,11 +3135,14 @@ export default function App() {
               )}
             </div>
 
+          <button className="headProfile" title="Editar perfil" onClick={()=>setProfileModalOpen(true)}><UserAvatar uid={user.uid} name={currentUserName} photoUrl={currentUserPhoto} size="sm"/></button>
           <button className="primary" onClick={()=>{setCreateInitialDraft(null);setCreateDefaultQuadrant('do');setCreateDefaultDate(activeTab==='today'?addDaysToDateKey(todayKey,dayOffset):'');setCreateModalOpen(true)}}><Plus size={18}/>Nueva tarea</button>
           </div>
         </header>
 
         <main className="flex-1 p-5 lg:p-8 max-w-[1440px] w-full mx-auto">
+          {(board||activeTab==='timeline'||activeTab==='timebox')&&<Pastel key={activeTab+workspaceMode} view={activeTab} tasks={tasks} tags={tags} today={todayKey} title={currentWorkspaceName} work={settings.workMinutes||25} seconds={pomoSecondsLeft} running={pomoRunning} cycle={cycle} mode={pomoMode}
+            go={setActiveTab} focus={()=>setDeepWorkActive(true)} pause={togglePomodoroRun} rest={()=>handleChangePomoMode('short_break')} open={setSelectedTaskId} create={openNew} quick={t=>handleQuickCreateTask(t,'do',todayKey)} update={async(t,status)=>{await handleUpdateTask(t,{status})}} notify={showToast} photo={uid=>avatarMap[uid]?.photoUrl}/>}
           {activeTab==='today' && <Today offset={dayOffset} setOffset={setDayOffset} tasks={tasks} today={todayKey} sessions={pomodoroSessions} work={settings.workMinutes||25} mode={pomoMode} seconds={pomoSecondsLeft} running={pomoRunning} current={pomoTask}
             select={handleSelectActivePomoTask} change={handleChangePomoMode} toggle={togglePomodoroRun} reset={handleResetPomo} expand={()=>setDeepWorkActive(true)}
             open={setSelectedTaskId} create={(title,day)=>handleQuickCreateTask(title,'do',day)} complete={async t=>{await handleUpdateTask(t,{status:t.status==='completed'?'pending':'completed'})}}
@@ -3574,7 +3594,7 @@ export default function App() {
 
       {/* ==================== DEEP WORK OVERLAY ==================== */}
       <DeepWorkOverlay
-        open={deepWorkActive}
+        work={settings.workMinutes||25} pauseMinutes={settings.shortBreakMinutes||5} open={deepWorkActive}
         mode={pomoMode}
         secondsLeft={pomoSecondsLeft}
         totalSeconds={getModeDurationMinutes(pomoMode) * 60}
@@ -3635,7 +3655,7 @@ export default function App() {
         onMoveTaskToWorkspace={handleMoveTaskToWorkspace}
         onDuplicateTask={(t) => setDuplicateTargetTask(t)}
         onDeleteTask={handleDeleteTask}
-        onStartPomodoro={handleStartPomodoroForTask}
+        onStartPomodoro={t=>{startTaskTimer(t,true);setDeepWorkActive(true)}}
         onSyncCalendar={requestSyncTaskToGoogleCalendar}
         onSendEmail={openEmailForTask}
         onSendWhatsApp={openWhatsAppForTask}

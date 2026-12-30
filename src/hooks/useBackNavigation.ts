@@ -1,6 +1,9 @@
 import { useEffect, useRef } from 'react';
 
 export type NavTab =
+  | 'board'
+  | 'timebox'
+  | 'timeline'
   | 'today'
   | 'inbox'
   | 'eisenhower'
@@ -94,9 +97,9 @@ export function useBackNavigation(
         pushGuardState();
         return;
       }
-      if (snap.activeTab !== 'today') {
+      if (snap.activeTab !== 'board') {
         isNavigatingBackTabRef.current = true;
-        setActiveTab('today');
+        setActiveTab('board');
         pushGuardState();
         return;
       }
