@@ -17,18 +17,17 @@ const AI_ALLOWED_EMAILS = new Set([
   'assistant@example.invalid',
 ]);
 
-function readFirebaseProjectId(): string {
-  try {
-    const cfgPath = path.resolve(__dirname, 'firebase-applet-config.json');
-    const raw = fs.readFileSync(cfgPath, 'utf8');
-    const parsed = JSON.parse(raw) as { projectId?: string };
-    return parsed.projectId || '';
-  } catch {
-    return '';
-  }
+// Bind token verification to the project compiled into this exact frontend.
+const targetFile = isProduction ? 'dist/target.json' : 'firebase-applet-config.json';
+const target = JSON.parse(fs.readFileSync(path.resolve(__dirname, targetFile), 'utf8'));
+const FIREBASE_PROJECT_ID: string = target.projectId;
+if (!FIREBASE_PROJECT_ID || (isProduction && (
+  FIREBASE_PROJECT_ID !== (process.env.POMO_PROJECT_ID || 'demo-pomo') ||
+  target.database !== (process.env.POMO_DATABASE_ID || '(default)')
+))) {
+  throw new Error('El proyecto o la base no coincide con la compilación. Revisá DEPLOY.md');
 }
 
-const FIREBASE_PROJECT_ID = readFirebaseProjectId();
 const GOOGLE_CERTS_URL =
   'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com';
 

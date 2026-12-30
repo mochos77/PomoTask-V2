@@ -1,10 +1,12 @@
 # PomoTask V2
 
-Copia independiente de PomoTask basada en el commit 61b2fdb. Conserva las vistas y el flujo de trabajo de la aplicación. El historial de la rama main empieza con una configuración de demostración. No contiene una copia de los datos de usuarios.
+Aplicación de tareas, colaboración y Pomodoro con Aurora, Editorial y Submarino. La rama de entrega es `main`. Incluye configuración local de demostración sin datos de usuarios.
+
+**Para desplegar**, seguí [DEPLOY.md](DEPLOY.md). La compilación ordinaria usa emuladores. Producción requiere `npm run build:live` y el servidor Node. Para trabajar con otra IA consultá [AGENTS.md](AGENTS.md).
 
 ## Desarrollo local
 
-Usá Node.js 24, Bun 1.5, Java 21 y Firebase CLI. Instalá las dependencias con `bun install --frozen-lockfile`. En una terminal iniciá los emuladores y en otra ejecutá `npm run dev`.
+Usá Node.js 24, Bun 1.5, Java 21 y Firebase CLI. Instalá las dependencias con `bun install --frozen-lockfile`. Con las variables POMO_ sin configurar, en una terminal iniciá los emuladores y en otra ejecutá `npm run dev`.
 
 ```sh
 firebase emulators:start --only auth,firestore --project demo-pomo

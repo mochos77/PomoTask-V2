@@ -12,7 +12,8 @@ import {
   type User,
 } from 'firebase/auth';
 import { connectFirestoreEmulator, getFirestore, doc, getDocFromServer } from 'firebase/firestore';
-import firebaseConfig from '../../firebase-applet-config.json';
+declare const __POMO_FIREBASE__: typeof import('../../firebase-applet-config.json');
+const firebaseConfig = __POMO_FIREBASE__;
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);

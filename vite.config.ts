@@ -2,11 +2,34 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import demo from './firebase-applet-config.json';
+import {defineConfig, loadEnv} from 'vite';
 
-export default defineConfig(() => {
+export default defineConfig(({mode, command}) => {
+  const live = command === 'build' && mode === 'live';
+  const env = loadEnv(mode, process.cwd(), 'POMO_');
+  const firebase = live ? {
+    projectId: env.POMO_PROJECT_ID,
+    firestoreDatabaseId: env.POMO_DATABASE_ID,
+    authDomain: env.POMO_AUTH_DOMAIN,
+    apiKey: env.POMO_WEB_API_KEY,
+    appId: env.POMO_APP_ID,
+  } : demo;
+  if (live && (Object.values(firebase).some(value => !value?.trim()) ||
+      firebase.projectId.startsWith('demo-') || firebase.apiKey === demo.apiKey)) {
+    throw new Error('Configuración Firebase real incompleta. Revisá DEPLOY.md');
+  }
   return {
+    define: { __POMO_FIREBASE__: JSON.stringify(firebase) },
     plugins: [
+      {
+        name: 'pomotask-target',
+        apply: 'build',
+        generateBundle() {
+          this.emitFile({type: 'asset', fileName: 'target.json',
+            source: JSON.stringify({projectId: firebase.projectId, database: firebase.firestoreDatabaseId})});
+        },
+      },
       react(),
       tailwindcss(),
       // Copies src/assets into dist/ so root-relative URLs like
