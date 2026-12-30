@@ -77,7 +77,7 @@ export function InkLinks() {
     const chart = ref.current?.parentElement;
     if (!chart) return;
     function draw() {
-      if (!chart || document.documentElement.dataset.design !== "editorial")
+      if (!chart || !["editorial","submarino"].includes(document.documentElement.dataset.design || ""))
         return;
       const bounds = chart.getBoundingClientRect();
       const rows = Array.from(

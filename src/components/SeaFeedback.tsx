@@ -1,3 +1,4 @@
+import {getSea} from '../lib/immersion';
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check } from "lucide-react";
@@ -45,7 +46,7 @@ export function seaNotice(action: Action, title: string) {
   );
 }
 export function sonarPulse() {
-  if (!underwater() || matchMedia("(prefers-reduced-motion: reduce)").matches)
+  if (!underwater() || getSea().motion==="Desactivado" || matchMedia("(prefers-reduced-motion: reduce)").matches)
     return;
   document
     .querySelector('[aria-label="Notificaciones"]')
@@ -63,6 +64,7 @@ export function SeaFeedback() {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     function show(e: Event) {
       const item = (e as CustomEvent<Notice>).detail;
+      if(!getSea().celebrations && (item.action==="Completada" || item.action.includes(" ")))return;
       clearTimeout(timer);
       set(item);
       const success = item.action === "Completada" || item.action.includes(" ");
@@ -74,7 +76,7 @@ export function SeaFeedback() {
     }
     const effects = new Set<HTMLElement>();
     function ripple(e: MouseEvent) {
-      if (!underwater() || reduced.matches || !(e.target instanceof Element))
+      if (!underwater() || getSea().motion==="Desactivado" || reduced.matches || !(e.target instanceof Element))
         return;
       const moving = e.type === "dragover" || e.type === "pointermove";
       if (moving) {

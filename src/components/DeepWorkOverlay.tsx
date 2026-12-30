@@ -1,3 +1,5 @@
+import {getSea,subscribeSea} from '../lib/immersion';
+import {useSyncExternalStore} from 'react';
 import {preference,remember,scenes} from '../lib/oceanAudio';
 import {seaPhase} from './SeaFeedback';
 import { Ocean } from './Ocean';
@@ -89,6 +91,7 @@ export const DeepWorkOverlay: React.FC<DeepWorkOverlayProps> = ({
   onExit,
 }) => {
   const { isDark } = useThemePreference();
+  const allowAudio = useSyncExternalStore(subscribeSea,getSea).audio;
   const editorial = document.documentElement.dataset.design === 'editorial';
   const sea = document.documentElement.dataset.design === 'submarino';
   const [paperScene,setPaperScene] = useState('Lluvia');
@@ -344,7 +347,7 @@ export const DeepWorkOverlay: React.FC<DeepWorkOverlayProps> = ({
         </section>
       </div>
       <footer>
-        <div className="ambient">
+        {(!sea||allowAudio) && <div className="ambient">
           {editorial || sea ? <select aria-label="Ambiente" value={scene} onChange={e => {
             if(sea){setSeaScene(e.target.value);remember('scene',e.target.value);}
             else setPaperScene(e.target.value);
@@ -369,7 +372,8 @@ export const DeepWorkOverlay: React.FC<DeepWorkOverlayProps> = ({
             aria-checked={ambientOn}
             onClick={toggleAmbient}
           />
-        </div>
+        </div>}
+        {sea && !allowAudio && <small>Ambientes desactivados en Inmersión</small>}
         {sea && <div className="seaOptions">
           <label><input type="checkbox" defaultChecked={preference('fx','off')==='on'} onChange={e=>remember('fx',e.target.checked?'on':'off')}/> Sonido al completar</label>
           {'vibrate' in navigator && <label><input type="checkbox" defaultChecked={preference('vibrate','off')==='on'} onChange={e=>remember('vibrate',e.target.checked?'on':'off')}/> Vibración</label>}

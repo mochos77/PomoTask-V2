@@ -1,3 +1,5 @@
+import { Immersion } from './components/Immersion';
+import './immersion.css';
 import { Ocean } from './components/Ocean';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { SeaFeedback, seaNotice, sonarPulse } from './components/SeaFeedback';
@@ -2963,6 +2965,7 @@ export default function App() {
         <option value="all">Todos los espacios</option><option value="personal">Espacio personal</option>
         {groupRefs.map(g=><option key={g.groupId} value={g.groupId}>{g.groupName}</option>)}</select><ChevronDown size={15}/></div>
         <VisualTheme key={user.uid} uid={user.uid} />
+        <Immersion />
         <nav>
           {visibleNavItems.map((item) => {
             if(activeTab==='board' && item.id==='today' && !moreViews)

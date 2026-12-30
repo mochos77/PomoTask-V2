@@ -165,7 +165,10 @@ export const MondayPlannerView: React.FC<MondayPlannerViewProps> = ({
   onDuplicateTask,
   onOpenTagManager,
 }) => {
-  const [subView, setSubView] = useState<'table' | 'kanban' | 'gantt' | 'calendar'>('kanban');
+  const [subView, setSubView] = useState<'table' | 'kanban' | 'gantt' | 'calendar'>(() => {
+    const view = new URLSearchParams(location.search).get('plan');
+    return view === 'gantt' || view === 'calendar' ? view : 'kanban';
+  });
   const [tagFilter, setTagFilter] = useState<string>('all');
   const [memberFilter, setMemberFilter] = useState<string>('all');
   const [expandedTaskIds, setExpandedTaskIds] = useState<Record<string, boolean>>({});
@@ -338,7 +341,7 @@ export const MondayPlannerView: React.FC<MondayPlannerViewProps> = ({
   ).padStart(2, '0')}`;
 
   return (
-    <div className="space-y-6">
+    <div data-plan={subView} className="space-y-6">
       {/* ==================== TOP HEADER + DEEP WORK MODE WIDGET (MOCKUP #2) ==================== */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-5 pb-5 border-b border-[#E4E0D5] dark:border-[#2C3730]">
         <div className="space-y-3.5 min-w-0 flex-1">
@@ -379,7 +382,7 @@ export const MondayPlannerView: React.FC<MondayPlannerViewProps> = ({
               {selectedTag ? `Nueva en ${selectedTag.name}` : 'Nueva Tarea'}
             </button>
 
-            <div className="flex items-center gap-1 p-1 bg-[#EFECE4] dark:bg-[#232D27] border border-[#E4E0D5] dark:border-[#2C3730] rounded-xl">
+            <div className="plannerTabs flex items-center gap-1 p-1 bg-[#EFECE4] dark:bg-[#232D27] border border-[#E4E0D5] dark:border-[#2C3730] rounded-xl">
               {(
                 [
                   { id: 'kanban', label: 'Kanban', icon: Columns3 },
@@ -1598,7 +1601,7 @@ export const MondayPlannerView: React.FC<MondayPlannerViewProps> = ({
                     const isToday = day.dateStr === todayStr;
                     return (
                       <div
-                        key={day.dateStr}
+                        key={day.dateStr} data-sea-day={isToday}
                         className={`py-2 text-center border-r border-[#EFECE4] dark:border-[#27322B] last:border-r-0 relative ${
                           isToday ? 'bg-[#E9F0EA]/70 text-[#263B2D] dark:text-[#BFE3C8]' : 'text-[#3E4840] dark:text-[#B0BCB2]'
                         }`}
@@ -1724,7 +1727,7 @@ export const MondayPlannerView: React.FC<MondayPlannerViewProps> = ({
 
                             {visible ? (
                               <div
-                                className="absolute top-3 h-8 flex items-center"
+                                data-sea-bar={task.status} className="absolute top-3 h-8 flex items-center"
                                 style={{
                                   left: `calc(${leftPct}% + 3px)`,
                                   width: `calc(${widthPct}% - 6px)`,
@@ -1989,7 +1992,7 @@ export const MondayPlannerView: React.FC<MondayPlannerViewProps> = ({
 
                 return (
                   <div
-                    key={cell.dateStr} data-ink-today={isToday}
+                    key={cell.dateStr} data-sea-day={isToday} data-ink-today={isToday}
                     className={`min-h-[124px] p-2 flex flex-col gap-1 ${
                       cell.isCurrentMonth ? 'bg-white dark:bg-[#1C241F]' : 'bg-[#FAF8F3]/75 dark:bg-[#171E1A]/75 text-[#9BA098]'
                     }`}

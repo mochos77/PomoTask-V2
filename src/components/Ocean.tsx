@@ -1,3 +1,4 @@
+import { getSea, subscribeSea, applySea } from "../lib/immersion";
 import { useEffect, useRef } from "react";
 
 const { sin, cos, PI } = Math;
@@ -92,7 +93,7 @@ function jelly(
 
 function shoal(c: Brush, w: number, h: number, t: number) {
   c.save();
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < getSea().fish; i++) {
     const x = ((t / 49 + 0.27) % 1) * (w + 440) - 130 - i * 21;
     const y =
       h *
@@ -164,6 +165,8 @@ function draw(
   dy: number,
 ) {
   const mobile = w < 720;
+  const settings = getSea();
+  c.globalAlpha = settings.light / 100;
   c.clearRect(0, 0, w, h);
   const light = c.createLinearGradient(0, 0, 0, h * 0.77);
   light.addColorStop(0, "#aeffff1b");
@@ -180,10 +183,11 @@ function draw(
     c.lineTo(end, h * 0.78);
     c.fill();
   }
+  c.globalAlpha = 1;
   shoal(c, w, h, t);
   reef(c, w, h, t);
-  for (let i = 0; i < (mobile ? 78 : 155); i++) {
-    const bubble = i % 5 === 0;
+  for (let i = 0; i < (mobile ? 50 : 98) + settings.bubbles; i++) {
+    const bubble = i < settings.bubbles;
     const r = bubble ? 1.5 + (i % 7) * 0.61 : 0.5 + (i % 4) * 0.25;
     const y =
       h +
@@ -211,34 +215,47 @@ function draw(
     }
   }
   const size = Math.min(w * 0.054, h * 0.064);
-  jelly(
-    c,
-    w * ((mobile ? 0.12 : 0.185) + 0.026 * sin(t * 0.24)) + dx,
-    h * ((mobile ? 0.16 : 0.32) + 0.055 * cos(t * 0.32)) + dy,
-    size,
-    t,
-    0.28,
-    0.91,
-  );
-  jelly(
-    c,
-    w * (0.84 + 0.04 * cos(t * 0.2)) + dx,
-    h * ((mobile ? 0.55 : 0.42) + 0.06 * sin(t * 0.24)) + dy,
-    size * 0.86,
-    t * 0.85 + 3,
-    -0.39,
-    0.94,
-  );
-  jelly(
-    c,
-    w * (0.72 + 0.08 * sin(t * 0.12)),
-    h * (0.16 + 0.037 * cos(t * 0.43)),
-    size * 0.46,
-    t + 5,
-    -0.18,
-    0.51,
-  );
-  if (!mobile)
+  if (settings.jelly >= 1)
+    jelly(
+      c,
+      w * ((mobile ? 0.12 : 0.185) + 0.026 * sin(t * 0.24)) + dx,
+      h * ((mobile ? 0.16 : 0.32) + 0.055 * cos(t * 0.32)) + dy,
+      size,
+      t,
+      0.28,
+      0.91,
+    );
+  if (settings.jelly >= 2)
+    jelly(
+      c,
+      w * (0.84 + 0.04 * cos(t * 0.2)) + dx,
+      h * ((mobile ? 0.55 : 0.42) + 0.06 * sin(t * 0.24)) + dy,
+      size * 0.86,
+      t * 0.85 + 3,
+      -0.39,
+      0.94,
+    );
+  if (settings.jelly >= 3)
+    jelly(
+      c,
+      w * (0.72 + 0.08 * sin(t * 0.12)),
+      h * (0.16 + 0.037 * cos(t * 0.43)),
+      size * 0.46,
+      t + 5,
+      -0.18,
+      0.51,
+    );
+  if (settings.jelly >= 5)
+    jelly(
+      c,
+      w * 0.64,
+      h * (0.68 + 0.05 * sin(t * 0.33)),
+      size * 0.62,
+      t + 2,
+      -0.27,
+      0.65,
+    );
+  if (settings.jelly >= 4)
     jelly(
       c,
       w * (0.29 + 0.03 * sin(t * 0.2)),
@@ -280,9 +297,11 @@ export function Ocean() {
       y = 0,
       tx = 0,
       ty = 0;
+    let interval = 33,
+      speed = 1;
     function tick(now: number) {
-      if (now - last >= 32) {
-        time += Math.min((now - last) / 1000, 0.1);
+      if (now - last >= interval - 1) {
+        time += speed * Math.min((now - last) / 1000, 0.1);
         last = now;
         x += (tx - x) * 0.045;
         y += (ty - y) * 0.045;
@@ -297,19 +316,27 @@ export function Ocean() {
         document.documentElement.dataset.design !== "submarino"
       )
         return;
+      const s = getSea();
+      const eco = s.eco || s.quality === "Eco";
+      const high = !eco && s.quality === "Inmersiva";
+      interval = 1000 / (eco ? 24 : high ? 60 : 30);
+      speed = s.motion === "Bajo" ? 0.45 : s.motion === "Alto" ? 1.5 : 1;
       w = window.innerWidth;
       h = window.innerHeight;
       const ratio = Math.min(
         devicePixelRatio,
-        1.5,
-        Math.sqrt(2200000 / (w * h)),
+        eco ? 1 : high ? 2 : 1.5,
+        Math.sqrt((eco ? 800000 : high ? 3600000 : 2200000) / (w * h)),
       );
-      canvas!.width = Math.round(w * ratio);
-      canvas!.height = Math.round(h * ratio);
+      if (canvas!.width !== Math.round(w * ratio))
+        canvas!.width = Math.round(w * ratio);
+      if (canvas!.height !== Math.round(h * ratio))
+        canvas!.height = Math.round(h * ratio);
       c!.setTransform(ratio, 0, 0, ratio, 0, 0);
       draw(c!, w, h, time, 0, 0);
       last = performance.now();
-      if (!reduced.matches) frame = requestAnimationFrame(tick);
+      if (!reduced.matches && s.motion !== "Desactivado")
+        frame = requestAnimationFrame(tick);
     }
     function pointer(e: PointerEvent) {
       if (w > 0 && h > 0 && e.pointerType === "mouse") {
@@ -317,6 +344,8 @@ export function Ocean() {
         ty = (e.clientY / h - 0.5) * 14;
       }
     }
+    applySea();
+    const unsubscribe = subscribeSea(refresh);
     const observer = new MutationObserver(refresh);
     observer.observe(document.documentElement, {
       attributes: true,
@@ -329,6 +358,7 @@ export function Ocean() {
     refresh();
     return () => {
       cancelAnimationFrame(frame);
+      unsubscribe();
       observer.disconnect();
       window.removeEventListener("resize", refresh);
       window.removeEventListener("pointermove", pointer);

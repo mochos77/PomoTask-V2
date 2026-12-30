@@ -1,3 +1,4 @@
+import { Ocean } from './Ocean';
 import { VisualTheme } from './VisualTheme';
 import { Timer } from 'lucide-react';
 import React, { useState } from 'react';
@@ -313,6 +314,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           />
         </footer>
       </section>
+      <Ocean />
     </div>
   );
 };

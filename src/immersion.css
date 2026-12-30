@@ -1,0 +1,381 @@
+.seaSettingsButton {
+  display: none;
+}
+html[data-design="submarino"] {
+  & .studio .rail button.seaSettingsButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 37px;
+    margin: 0 4px 10px;
+    border: 1px solid #4cbeb9aa;
+    background: #16757720;
+    color: inherit;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+  & .seaSettings {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(430px, 94vw);
+    max-height: 92dvh;
+    background: linear-gradient(153deg, #103e55, #061729 75%);
+    color: #effbff;
+    border: 1px solid #73e9ea70;
+    border-radius: 22px;
+    box-shadow: 0 15px 60px #00182fb0;
+    padding: 0;
+    font-size: 14px;
+    overscroll-behavior: contain;
+    color-scheme: dark;
+    &::backdrop {
+      background: #0012287a;
+      backdrop-filter: blur(4px);
+    }
+    & header,
+    & footer {
+      position: sticky;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+    }
+    & header {
+      top: 0;
+      border-bottom: 1px solid #ffffff24;
+      background: #10374c;
+    }
+    & footer {
+      bottom: 0;
+      background: #071e31;
+      border-top: 1px solid #ffffff21;
+      justify-content: space-between;
+    }
+    & h2 {
+      color: #f1fcff;
+      font-size: 21px;
+      font-weight: 600;
+      flex: 1;
+    }
+    & h3,
+    & header > svg {
+      color: #78f5e9;
+    }
+    & h3 {
+      margin: 9px 0 3px;
+      font-weight: 650;
+    }
+    & section {
+      padding: 10px 20px;
+    }
+    & label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 44px;
+      border-bottom: 1px solid #ffffff12;
+    }
+    & input {
+      accent-color: #56e5de;
+    }
+    & input[type="range"] {
+      width: 30%;
+      margin-left: auto;
+    }
+    & input[type="checkbox"] {
+      width: 21px;
+      height: 21px;
+    }
+    & output {
+      width: 38px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: #91f9ee;
+    }
+    & select,
+    & button {
+      background: #ffffff10;
+      border: 1px solid #acfffc4a;
+      border-radius: 9px;
+      padding: 8px 10px;
+      color: white;
+    }
+    & option {
+      background: #10374c;
+    }
+    & footer button:last-child {
+      background: #73efda;
+      color: #062e36;
+      font-weight: 700;
+      padding-inline: 25px;
+    }
+    & p {
+      margin: 10px 0;
+      color: #b2d7df;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+  }
+  &[data-sea-depth="Superficie"] {
+    --tint: #61edff33;
+  }
+  &[data-sea-depth="Abisal"] {
+    --tint: #00123588;
+  }
+  & .oceanLife {
+    background-color: var(--tint, transparent);
+  }
+  & .studio[data-view="board"] .lanes article {
+    background: rgb(242 251 255 / var(--sea-opacity, 85%));
+  }
+  & .studio[data-view="timebox"] .boxes article {
+    background: rgb(18 55 79 / var(--sea-opacity, 85%));
+  }
+  & .signin > .oceanLife {
+    z-index: 0;
+    opacity: 0.72;
+  }
+  & .signin .splashLogo,
+  & .signin .authBox,
+  & .signin footer {
+    position: relative;
+    z-index: 1;
+  }
+  & .signin .authBox:focus-within {
+    border-color: var(--aqua);
+    box-shadow: 0 0 28px #58ffe336;
+  }
+  & .signin .authBox input:focus {
+    outline: 2px solid var(--aqua);
+    outline-offset: 2px;
+  }
+  & .signin .authBox form button[type="submit"] {
+    background: linear-gradient(110deg, #086569, #167d82, #095967);
+    background-size: 200%;
+  }
+  & .studio:has([data-plan="calendar"], [data-plan="gantt"]) {
+    background: linear-gradient(#0219337d, #011628bf), var(--reef);
+    background-attachment: fixed;
+  }
+  & [data-plan]:is([data-plan="calendar"], [data-plan="gantt"]) {
+    color: #eefbff;
+    color-scheme: dark;
+    & > div:first-child {
+      background: #092d46e6;
+      border: var(--edge);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    & :is(h2, h3, h4, p, span, label, small, button, div)[class*="text-[#"] {
+      color: #e4f7ff;
+    }
+    &
+      :is(div, section, input, select, button):is(
+        [class*="bg-white"],
+        [class*="bg-[#F"],
+        [class*="bg-[#E"]
+      ) {
+      background-color: #103b55e8;
+      color: #e9faff;
+    }
+    & :is(div, button, input, select) {
+      border-color: #86e6f22b;
+    }
+    & button:hover {
+      background-color: #207086;
+    }
+    & button[class*="bg-[#567A60]"] {
+      background: #11686f;
+      box-shadow: 0 0 14px #63ffee40;
+    }
+    & .grid-cols-7 > div {
+      min-width: 0;
+      padding-inline: clamp(2px, 0.6vw, 10px);
+    }
+    & .grid-cols-7 > div[data-sea-day] {
+      background: #06263dbf;
+    }
+    & .grid-cols-7 > div[data-sea-day="true"] {
+      background: #115368;
+      box-shadow: inset 0 0 0 1px var(--aqua);
+    }
+    & [data-sea-day="true"] > div:first-child > span:first-child {
+      background: #72f0dc;
+      color: #06334a;
+      border-radius: 50%;
+    }
+    & [data-sea-day] button[title] {
+      background: #93dfdb;
+      color: #082c43;
+      border-color: #cefaff80;
+    }
+    & [data-sea-day] button[title] .truncate {
+      color: #082c43;
+    }
+    & [data-sea-bar] button {
+      background: linear-gradient(105deg, #0f708c, #248da9) !important;
+      box-shadow: 0 0 12px #37e9ff54;
+      border: 1px solid #78ebff;
+    }
+    & [data-sea-bar="completed"] button {
+      background: linear-gradient(110deg, #11625a, #16846f) !important;
+      border-color: #83ffdb;
+    }
+    & [data-sea-bar="in_review"] button {
+      background: #675195 !important;
+      border-color: #dabfff;
+    }
+    & [data-sea-bar="pending"] button {
+      background: #845f36 !important;
+      border-color: #ffdcad;
+    }
+    @media (max-width: 680px) {
+      & .grid-cols-7 > div[data-sea-day] {
+        min-height: 85px;
+      }
+      & [data-sea-day] button[title] > :first-child:not(:only-child) {
+        display: none;
+      }
+      & [data-sea-day] button[title] {
+        padding: 5px 1px;
+        font-size: 10px;
+      }
+      & [data-sea-day] > div:first-child {
+        flex-wrap: wrap;
+      }
+    }
+  }
+  & .timeline .inkLinks {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    fill: none;
+    stroke: #9fffe8;
+    stroke-width: 1.5;
+    filter: drop-shadow(0 0 3px #55ffd9);
+  }
+  & .timeline .graph i {
+    box-shadow: 0 0 10px #46e7ff66;
+  }
+  & .timeline .tlrow:has([data-lane="2"]) .graph i {
+    background: linear-gradient(90deg, #62d4be, #82fac2);
+    color: #052b32;
+  }
+  & .timeline .tlrow:has([data-lane="2"]) .graph i:before {
+    content: "◆";
+    float: left;
+    margin-left: 5px;
+  }
+  & .studio .taskPage .taskProgress {
+    background: #91e2fa36;
+    box-shadow: 0 0 13px #5bffcf33;
+  }
+  & .studio .taskPage .taskProgress > div {
+    background: linear-gradient(95deg, #4cd3d1, #81ffb9);
+    box-shadow: 0 0 13px #60ffd2;
+  }
+  & .taskPage [aria-label="Indicador visual de pomodoros"] {
+    filter: drop-shadow(0 0 4px #7fffd0aa) saturate(1.7) brightness(1.35);
+  }
+  & .taskPage .discussionTitle {
+    color: #e4fffc;
+  }
+  & .taskPage .grid > div:last-child > section:first-of-type {
+    border: 1px solid #7ef8dc;
+    box-shadow: 0 0 20px #56e5de33;
+  }
+  & .taskPage .grid :is(textarea, input, select):focus {
+    outline: 2px solid #6bf8e1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .timeline .inkLinks path {
+      stroke-dasharray: 1;
+      animation: current-draw 0.9s ease-out;
+    }
+    & .nowLine span,
+    & [data-sea-day="true"] > div:first-child > span:first-child {
+      animation: current-sonar 3.2s infinite;
+    }
+    & .signin .authBox {
+      animation: current-open 0.65s both;
+    }
+    & .signin .authBox form button[type="submit"] {
+      animation: current-light 5s infinite alternate;
+    }
+  }
+  &[data-sea-eco="true"]
+    :is(
+      .lanes > section,
+      .taskPage section,
+      .boxes > section,
+      .tlscroll,
+      .authBox
+    ) {
+    backdrop-filter: none;
+  }
+  &[data-sea-motion="Desactivado"]
+    :is(.studio, .signin, .seaFeedback, .seaSettings),
+  &[data-sea-motion="Desactivado"]
+    :is(.studio, .signin, .seaFeedback, .seaSettings)
+    *,
+  &[data-sea-motion="Desactivado"] .dial::before,
+  &[data-sea-motion="Desactivado"] .dial::after,
+  &[data-sea-motion="Desactivado"] .seaPearl::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  &[data-sea-motion="Desactivado"] .seaFeedback i {
+    display: none;
+  }
+}
+@keyframes current-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes current-sonar {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 #6dffde00;
+  }
+  30% {
+    box-shadow: 0 0 0 2px #6dffde88;
+  }
+  70% {
+    box-shadow: 0 0 0 9px #6dffde00;
+  }
+}
+@keyframes current-open {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@keyframes current-light {
+  to {
+    background-position: 100% 50%;
+  }
+}
+@media (max-width: 520px) {
+  html[data-design="submarino"] .plannerTabs {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  html[data-design="submarino"] .plannerTabs button {
+    flex: auto;
+    justify-content: center;
+    padding-inline: 4px;
+    gap: 4px;
+  }
+}

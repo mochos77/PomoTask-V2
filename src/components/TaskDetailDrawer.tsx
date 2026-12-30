@@ -1018,7 +1018,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
                   </div>
                 </div>
 
-                <div className="w-full h-2.5 bg-[#EFECE4] dark:bg-[#232D27] rounded-full overflow-hidden">
+                <div className="taskProgress w-full h-2.5 bg-[#EFECE4] dark:bg-[#232D27] rounded-full overflow-hidden">
                   <div
                     className="h-full bg-[#6F8F77] rounded-full transition-all duration-300"
                     style={{ width: `${pomoPercent}%` }}
