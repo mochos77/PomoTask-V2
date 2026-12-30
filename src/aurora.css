@@ -28,6 +28,21 @@ html[data-design="aurora"] {
   }
   & .studio .rail {
     background: linear-gradient(160deg, #f6ffface, #fff8f2cc);
+    @media (width < 64rem) {
+      background: linear-gradient(160deg, #d5f2e9, #edf0fc 52%, #f3e5f0);
+      color: #18263c;
+      border-right: 1px solid #b3bfd2;
+      &.translate-x-0 {
+        box-shadow: 8px 0 30px #15264933;
+      }
+      & nav button[aria-current] {
+        background: #d9cff9;
+        color: #37285f;
+      }
+      & nav button[aria-current] svg {
+        color: #634398;
+      }
+    }
   }
   & .lanes > section {
     background: linear-gradient(140deg, #fff5eab8, #e8e1ff75);
