@@ -133,7 +133,11 @@ html[data-design="submarino"] {
     background: rgb(242 251 255 / var(--sea-opacity, 85%));
   }
   & .studio[data-view="timebox"] .boxes article {
-    background: rgb(18 55 79 / var(--sea-opacity, 85%));
+    background: rgb(16 54 78 / var(--sea-opacity, 85%));
+  }
+  & .studio[data-view="planner"] [data-plan="kanban"] article,
+  & .studio[data-view="eisenhower"] main .group {
+    background-color: rgb(14 52 76 / var(--sea-opacity, 85%));
   }
   & .signin > .oceanLife {
     z-index: 0;
@@ -153,102 +157,6 @@ html[data-design="submarino"] {
     outline: 2px solid var(--aqua);
     outline-offset: 2px;
   }
-  & .signin .authBox form button[type="submit"] {
-    background: linear-gradient(110deg, #086569, #167d82, #095967);
-    background-size: 200%;
-  }
-  & .studio[data-view="planner"] {
-    background: linear-gradient(#0219337d, #011628bf), var(--reef);
-    background-attachment: fixed;
-  }
-  & .studio [data-plan] {
-    color: #eefbff;
-    color-scheme: dark;
-    & > div:first-child {
-      background: #092d46e6;
-      border: var(--edge);
-      border-radius: 18px;
-      padding: 16px;
-    }
-    & :is(h2, h3, h4, p, span, label, small, button, div)[class*="text-[#"] {
-      color: #e4f7ff;
-    }
-    &
-      :is(div, section, input, select, button):is(
-        [class*="bg-white"],
-        [class*="bg-[#F"],
-        [class*="bg-[#E"]
-      ) {
-      background-color: #103b55e8;
-      color: #e9faff;
-    }
-    & :is(div, button, input, select) {
-      border-color: #86e6f22b;
-    }
-    & button:hover {
-      background-color: #207086;
-    }
-    & button[class*="bg-[#567A60]"] {
-      background: #11686f;
-      box-shadow: 0 0 14px #63ffee40;
-    }
-    & .grid-cols-7 > div {
-      min-width: 0;
-      padding-inline: clamp(2px, 0.6vw, 10px);
-    }
-    & .grid-cols-7 > div[data-sea-day] {
-      background: #06263dbf;
-    }
-    & .grid-cols-7 > div[data-sea-day="true"] {
-      background: #115368;
-      box-shadow: inset 0 0 0 1px var(--aqua);
-    }
-    & [data-sea-day="true"] > div:first-child > span:first-child {
-      background: #72f0dc;
-      color: #06334a;
-      border-radius: 50%;
-    }
-    & [data-sea-day] button[title] {
-      background: #93dfdb;
-      color: #082c43;
-      border-color: #cefaff80;
-    }
-    & [data-sea-day] button[title] .truncate {
-      color: #082c43;
-    }
-    & [data-sea-bar] button {
-      background: linear-gradient(105deg, #0f708c, #248da9) !important;
-      box-shadow: 0 0 12px #37e9ff54;
-      border: 1px solid #78ebff;
-    }
-    & [data-sea-bar="completed"] button {
-      background: linear-gradient(110deg, #11625a, #16846f) !important;
-      border-color: #83ffdb;
-    }
-    & [data-sea-bar="in_review"] button {
-      background: #675195 !important;
-      border-color: #dabfff;
-    }
-    & [data-sea-bar="pending"] button {
-      background: #845f36 !important;
-      border-color: #ffdcad;
-    }
-    @media (max-width: 680px) {
-      & .grid-cols-7 > div[data-sea-day] {
-        min-height: 85px;
-      }
-      & [data-sea-day] button[title] > :first-child:not(:only-child) {
-        display: none;
-      }
-      & [data-sea-day] button[title] {
-        padding: 5px 1px;
-        font-size: 10px;
-      }
-      & [data-sea-day] > div:first-child {
-        flex-wrap: wrap;
-      }
-    }
-  }
   & .timeline .inkLinks {
     display: block;
     position: absolute;
@@ -261,13 +169,6 @@ html[data-design="submarino"] {
     stroke: #9fffe8;
     stroke-width: 1.5;
     filter: drop-shadow(0 0 3px #55ffd9);
-  }
-  & .timeline .graph i {
-    box-shadow: 0 0 10px #46e7ff66;
-  }
-  & .timeline .tlrow:has([data-lane="2"]) .graph i {
-    background: linear-gradient(90deg, #62d4be, #82fac2);
-    color: #052b32;
   }
   & .timeline .tlrow:has([data-lane="2"]) .graph i:before {
     content: "◆";
@@ -288,13 +189,6 @@ html[data-design="submarino"] {
   & .taskPage .discussionTitle {
     color: #e4fffc;
   }
-  & .taskPage .grid > div:last-child > section:first-of-type {
-    border: 1px solid #7ef8dc;
-    box-shadow: 0 0 20px #56e5de33;
-  }
-  & .taskPage .grid :is(textarea, input, select):focus {
-    outline: 2px solid #6bf8e1;
-  }
   @media (prefers-reduced-motion: no-preference) {
     & .timeline .inkLinks path {
       stroke-dasharray: 1;
@@ -313,13 +207,30 @@ html[data-design="submarino"] {
   }
   &[data-sea-eco="true"]
     :is(
+      .studio .topbar,
+      .studio > aside.rail,
+      .studio .sheet,
+      .studio .scenery,
       .lanes > section,
+      .focusTile,
+      .projects .glassBtn,
+      .projects .drop,
       .taskPage section,
+      .taskPage header,
+      .taskPage form,
       .boxes > section,
+      .nudge,
       .tlscroll,
-      .authBox
+      .zenTask,
+      .ambient,
+      .zen header > div > div,
+      .authBox,
+      .studio main [class*="rounded-2xl"],
+      .studio main [class*="bg-white"],
+      .studio > div.fixed.inset-0,
+      .studio > div.fixed.bottom-5.right-5
     ) {
-    backdrop-filter: none;
+    backdrop-filter: none !important;
   }
   &[data-sea-motion="Desactivado"]
     :is(.studio, .signin, .seaFeedback, .seaSettings),
@@ -367,6 +278,29 @@ html[data-design="submarino"] {
     background-position: 100% 50%;
   }
 }
+
+/* Mobile compact layout helpers for planner, calendar & Eisenhower */
+@media (max-width: 680px) {
+  html[data-design="submarino"] .studio [data-plan] {
+    & .grid-cols-7 > div {
+      min-width: 0;
+      padding-inline: clamp(2px, 0.6vw, 10px);
+    }
+    & .grid-cols-7 > div[data-sea-day] {
+      min-height: 85px;
+    }
+    & [data-sea-day] button[title] > :first-child:not(:only-child) {
+      display: none;
+    }
+    & [data-sea-day] button[title] {
+      padding: 5px 1px;
+      font-size: 10px;
+    }
+    & [data-sea-day] > div:first-child {
+      flex-wrap: wrap;
+    }
+  }
+}
 @media (max-width: 520px) {
   html[data-design="submarino"] .plannerTabs {
     width: 100%;
@@ -379,228 +313,82 @@ html[data-design="submarino"] {
     gap: 4px;
   }
 }
+.studio .zen header {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.studio .zen header .viewHistory {
+  display: flex;
+  gap: 0;
+  flex: none;
+}
+.studio .zen header .viewHistory button {
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: none;
+}
+@media (max-width: 620px) {
+  .studio .zen header > div:nth-child(2) {
+    display: none;
+  }
+}
+.studio .taskPage header .viewHistory {
+  width: fit-content;
+  justify-self: start;
+}
 
-html[data-design="submarino"] .studio[data-view="planner"] {
-  & .topbar {
-    --ink: #f2fcff;
-    --muted: #b6dce8;
-    --line: #95eaf23d;
-    color: var(--ink);
-    background: #08263bea;
-    border-bottom: var(--edge);
-    backdrop-filter: blur(16px);
-  }
-  & .topbar :is(.wordmark,.tabs button,.finder input,.headerTimer,.headerTimer small,.viewHistory) {
-    color: #e5fbff;
-  }
-  & .topbar :is(.finder,.finder input,.headerTimer,.viewHistory) {
-    background: #77d6ee17;
-    border-color: #92e5eb50;
-  }
-  & .finder input::placeholder, & .finder svg { color: #b2d8e8 }
-  & .plannerTabs button[aria-pressed=true] {
-    background: #216374;
-    box-shadow: inset 0 0 0 1px #8fffe59c;
-    color: #adffec;
-  }
-  & [data-plan]:is([data-plan=table],[data-plan=kanban]) {
-    & section {background: #092c43e8; border-color:#8de2ef42}
-    & :is(td,th,tr,thead,tbody,article,span,button,select,input,option) {
-      border-color:#98e7f32b;
-    }
-    & :is(table,thead,tbody,tr,th,td) {
-      color:#e3f8ff;
-      background:transparent;
-    }
-    & thead {background:#051e3585}
-    & tbody tr:hover {background:#6ee6eb12}
-    & :is(select,option, input, [class*="bg-white"], span[class*="bg-[#F"],span[class*="bg-[#E"]) {
-      background:#143f58;
-      color:#e6fbff;
-    }
-    & select:focus-visible {outline:2px solid #75ffe0}
-    & :is(h1,h2,h3,h4,strong,td button,td span, th,article button) {color:#eefbff}
-    & section > div:first-child h3 {color:#83f3db}
-    & td button:hover {color:#84ffe2}
-    & section > div:first-child {flex-wrap:wrap; gap:8px}
-    & section > div:first-child > div {flex-wrap:wrap}
-  }
-}
-.studio .zen header {flex-wrap:wrap;gap:8px}
-.studio .zen header .viewHistory {display:flex;gap:0;flex:none}
-.studio .zen header .viewHistory button {padding:0;display:grid;place-items:center;background:transparent;border:none}
-@media(max-width:620px){
-  .studio .zen header > div:nth-child(2){display:none}
-}
-.studio .taskPage header .viewHistory {width:fit-content;justify-self:start}
-html[data-design="submarino"] .studio[data-view="planner"] {
-  & [data-plan="table"] table {min-width:1020px}
-  & [data-plan="table"] td:nth-child(1) {min-width:210px}
-  & [data-plan="table"] td:nth-child(2) {min-width:164px}
-  & [data-plan="table"] td:nth-child(3) {min-width:190px}
-  & .topbar > button[aria-label], & [data-plan] svg.lucide-tag {color:#afe8ef}
-  & [data-plan] button[class*="bg-[#243B2B]"] {background:#125666;color:#d5fff8}
-}
-/* Mobile legacy views share the planner's dark palette. */
 @media (max-width: 1023px) {
   html[data-design="submarino"]
-    .studio:is([data-view="gcalendar"], [data-view="eisenhower"]) {
-    --sea-line: #96e4f333;
-    & .topbar {
-      background: #07273d;
-      color: #e5fbff;
-      border-bottom: 1px solid var(--sea-line);
-      isolation: isolate;
+    .studio:is([data-view="gcalendar"], [data-view="eisenhower"])
+    main {
+    padding: 16px 12px;
+    & .relative:has(> input[placeholder*="Buscar"]) {
+      width: 100%;
     }
-    & .topbar :is(.viewHistory, .headerTimer, .finder, .finder input) {
-      background: #143e56;
-      color: #e8fcff;
-      border-color: #81ccdc66;
+    & input[placeholder*="Buscar"] {
+      width: 100%;
+      min-width: 0;
     }
-    & .topbar :is(svg, .headerTimer small),
-    & input::placeholder {
-      color: #bde2ef;
-    }
-    & main {
-      isolation: isolate;
-      color-scheme: dark;
-      color: #edfaff;
-      padding: 16px 12px;
-      --ink: #edfaff;
-      --muted: #b8dce8;
-    }
-    &
-      main
-      :is(
-        h2,
-        h3,
-        h4,
-        p,
-        div,
-        button,
-        span,
-        strong,
-        select,
-        option,
-        input,
-        label,
-        svg
-      )[class*="text-[#"],
-    & main :is(h2, h3, h4) {
-      color: #e5f7ff;
-    }
-    &
-      main
-      :is(section, form, div, button, span, article, select, input, option):is(
-        [class^="bg-white"],
-        [class*=" bg-white"],
-        [class^="bg-[#F"],
-        [class*=" bg-[#F"],
-        [class^="bg-[#E"],
-        [class*=" bg-[#E"]
-      ) {
-      background-color: #10364fef;
-      color: #edfaff;
-    }
-    &
-      main
-      :is(
-        section,
-        form,
-        div,
-        button,
-        span,
-        article,
-        select,
-        input
-      )[class*="border"] {
-      border-color: var(--sea-line);
-    }
-    & main :is(select, input, option) {
+    & :is(select, input, option) {
       min-width: 0;
       max-width: 100%;
-      accent-color: #71eedb;
-      background-color: #0b2b41;
-    }
-    & main :is(select, input, button):focus-visible {
-      outline: 2px solid #77f3e0;
-      outline-offset: 1px;
-    }
-    & main :is(button, span)[class*="bg-[#567A60]"] {
-      background: #10726e;
-      color: white;
-    }
-    & main > div > div:first-child {
-      background: #072b43df;
-      border: 1px solid var(--sea-line);
-      border-radius: 16px;
-      padding: 14px;
-    }
-    & main > div > div:first-child p {
-      color: #c4e1ed;
-      line-height: 1.55;
-    }
-    & main .relative:has(> input[placeholder*="Buscar"]) {
-      width: 100%;
-    }
-    & main input[placeholder*="Buscar"] {
-      width: 100%;
-      min-width: 0;
-    }
-    & main .sticky.top-0 {
-      background: #092a40;
     }
   }
   html[data-design="submarino"] .studio[data-view="eisenhower"] main {
     & .min-h-\[350px\] {
       min-height: 0;
-      background: #082a41eb;
-    }
-    & h3 {
-      color: #89fbe5;
-    }
-    & .group:hover {
-      background-color: #16465e;
-    }
-    & .group select {
-      color: #ddfffa;
-      background: #165964;
-    }
-    & .group button {
-      color: #e6faff;
-    }
-    & .group > div {
-      min-width: 0;
-    }
-    & .group span {
-      overflow-wrap: anywhere;
     }
     & .rounded-2xl > div:first-child > div {
       flex-wrap: wrap;
+    }
+    & .matrixFilters {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      & > :nth-last-child(-n + 2) {
+        grid-column: 1 / -1;
+      }
+      & > div {
+        grid-column: 1 / -1;
+      }
+      & > div select {
+        flex: 1;
+        background: transparent;
+      }
+      & > :is(select, button, div, input),
+      & input {
+        min-height: 38px;
+        justify-content: center;
+      }
+      @media (max-width: 370px) {
+        grid-template-columns: 1fr;
+      }
     }
   }
   html[data-design="submarino"] .studio[data-view="gcalendar"] main {
     & .min-w-\[420px\] {
       min-width: 100%;
-    }
-    & .overflow-auto .w-16.shrink-0 {
-      position: sticky;
-      left: 0;
-      z-index: 15;
-      background: #092a40;
-    }
-    & .overflow-auto .sticky button.truncate,
-    & .overflow-auto button.absolute.rounded-lg {
-      color: #e1fffb;
-      background: #185471;
-      border-color: #6fcbd6;
-    }
-    & .overflow-auto .sticky button.truncate span {
-      color: inherit;
-    }
-    & .overflow-auto [class*="bg-[#F8FBF8]"],
-    & .sticky button[class*="bg-[#E9F0EA]"] {
-      background: #155069;
     }
     & section > div:first-child {
       flex-wrap: wrap;
@@ -610,50 +398,14 @@ html[data-design="submarino"] .studio[data-view="planner"] {
     & .overflow-auto {
       max-height: 67dvh;
     }
-  }
-}
-@media (max-width: 1023px) {
-  html[data-design="submarino"]
-    .studio[data-view="gcalendar"]
-    main
-    button[aria-pressed="true"] {
-    background: #176071;
-    color: #baffef;
-    box-shadow: inset 0 0 0 1px #87efda;
-  }
-  html[data-design="submarino"]
-    .studio[data-view="gcalendar"]
-    main
-    div:has(> button[aria-pressed]) {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    width: 100%;
-    & button {
-      padding-inline: 2px;
-      min-height: 36px;
-    }
-  }
-  html[data-design="submarino"]
-    .studio[data-view="eisenhower"]
-    main
-    .matrixFilters {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    & > :nth-last-child(-n+2) {grid-column: 1/-1}
-    & > div {
-      grid-column: 1/-1;
-    }
-    & > div select {
-      flex: 1;
-      background: transparent;
-    }
-    & > :is(select, button, div, input),
-    & input {
-      min-height: 38px;
-      justify-content: center;
-    }
-    @media (max-width: 370px) {
-      grid-template-columns: 1fr;
+    & div:has(> button[aria-pressed]) {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      width: 100%;
+      & button {
+        padding-inline: 2px;
+        min-height: 36px;
+      }
     }
   }
 }

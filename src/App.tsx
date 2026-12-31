@@ -1,9 +1,8 @@
 import { Immersion } from './components/Immersion';
-import './immersion.css';
 import { Ocean } from './components/Ocean';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { SeaFeedback, seaNotice, sonarPulse } from './components/SeaFeedback';
-import { InkNotice, editorialNotice } from './components/Editorial';
+import { InkNotice, editorialNotice, EditorialNotebookNote } from './components/Editorial';
 import { AuroraCompletion } from './components/AuroraCompletion';
 import { VisualTheme } from './components/VisualTheme';
 import {Pastel} from './components/Pastel';
@@ -17,6 +16,7 @@ import './editorial.css';
 import './submarino.css';
 import './aurora.css';
 import './seaMotion.css';
+import './immersion.css';
 import { useBackNavigation, type NavTab } from './hooks/useBackNavigation';
 import { EisenhowerMatrixView, PomodoroView, MondayPlannerView, MessagingView, GroupsRolesView, AnalyticsHistoryView, AiAssistantView, GtdInboxView, AutomationsView } from './views';
 import { useGoogleCalendar } from './hooks/useGoogleCalendar';
@@ -3031,7 +3031,7 @@ export default function App() {
             <nav className="tabs">
             {([['timebox','Inbox'],['today','Mi día'],['board','Proyectos'],['timeline','Cronograma'],['analytics','Estadísticas']] as const).map(([id,name])=><button key={id} aria-current={activeTab===id?'page':undefined} onClick={()=>setActiveTab(id)}>{name}</button>)}
             </nav>
-            <button className="headerTimer" onClick={()=>setDeepWorkActive(true)}><Timer/>{String(Math.floor(pomoSecondsLeft/60)).padStart(2,'0')}:{String(pomoSecondsLeft%60).padStart(2,'0')} <small>{pomoMode==='work'?'Enfoque':'Pausa'} · {cycle}/4 🍅</small></button>
+            <button className="headerTimer" onClick={()=>setDeepWorkActive(true)}><Timer/>{String(Math.floor(pomoSecondsLeft/60)).padStart(2,'0')}:{String(pomoSecondsLeft%60).padStart(2,'0')} <small>{pomoMode==='work'?'Enfoque':'Pausa'} · {cycle}/4 <span className="tomato-mark">🍅</span></small></button>
             {/* Global Task Quick Search */}
             <div className="relative finder">
               <Search className="w-3.5 h-3.5 text-[#455047] dark:text-[#A8B5AA] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -3636,6 +3636,7 @@ export default function App() {
               onApplyReclassification={handleApplyAiReclassification}
             />
           )}
+          <EditorialNotebookNote view={activeTab} />
         </main>
       </div>
 

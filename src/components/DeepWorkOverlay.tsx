@@ -3,6 +3,7 @@ import {useSyncExternalStore} from 'react';
 import {preference,remember,scenes} from '../lib/oceanAudio';
 import {seaPhase} from './SeaFeedback';
 import { Ocean } from './Ocean';
+import { EditorialNotebookNote } from './Editorial';
 import React, { useEffect, useState } from 'react';
 import {
   Play,
@@ -389,6 +390,7 @@ export const DeepWorkOverlay: React.FC<DeepWorkOverlayProps> = ({
         </div>
         {work} min de enfoque · {pauseMinutes} min de pausa
       </footer>
+      <EditorialNotebookNote view="focus" />
     </div>
   );
 };

@@ -1114,7 +1114,7 @@ export const AnalyticsHistoryView: React.FC<AnalyticsHistoryViewProps> = ({
           <div className="bg-white dark:bg-[#1C241F] border border-[#E4E0D5] dark:border-[#2C3730] rounded-2xl p-5">
             <div className="flex items-center justify-between">
               <p className="text-xs font-medium text-[#3E4840] dark:text-[#B0BCB2]">Pomodoros (7 días)</p>
-              <TomatoIcon className="w-4 h-4" variant="coral" />
+              <TomatoIcon className="w-5 h-5" variant="coral" />
             </div>
             <p className="font-mono text-3xl font-bold text-[#121814] dark:text-[#F1F4F1] tabular-nums mt-1.5">
               {weeklyPomodoros}
@@ -1294,7 +1294,7 @@ export const AnalyticsHistoryView: React.FC<AnalyticsHistoryViewProps> = ({
               pomodoroSessions.map((s) => (
                 <div key={s.id} className="px-5 py-3 flex items-center justify-between gap-4 hover:bg-[#FAF8F3] dark:hover:bg-[#232D27] transition-colors">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <TomatoIcon className="w-4 h-4 shrink-0" variant={s.mode === 'work' ? 'coral' : 'sage'} />
+                    <TomatoIcon className="w-5 h-5 shrink-0" variant={s.mode === 'work' ? 'coral' : 'sage'} />
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-[#121814] dark:text-[#F1F4F1] truncate">{s.taskTitle}</p>
                       <p className="text-xs text-[#3E4840] dark:text-[#B0BCB2]">

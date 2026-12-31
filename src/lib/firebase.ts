@@ -13,6 +13,8 @@ import {
 } from 'firebase/auth';
 import { connectFirestoreEmulator, getFirestore, doc, getDocFromServer } from 'firebase/firestore';
 declare const __POMO_FIREBASE__: typeof import('../../firebase-applet-config.json');
+declare const __POMO_ADMIN_EMAIL__: string;
+declare const __POMO_AI_EMAILS__: string[];
 const firebaseConfig = __POMO_FIREBASE__;
 
 const app = initializeApp(firebaseConfig);
@@ -41,7 +43,7 @@ for (const scope of WORKSPACE_SCOPES) {
 let cachedAccessToken: string | null = null;
 let isSigningIn = false;
 
-export const BOOTSTRAPPED_ADMIN_EMAIL = 'admin@example.invalid';
+export const BOOTSTRAPPED_ADMIN_EMAIL = __POMO_ADMIN_EMAIL__;
 
 export enum OperationType {
   CREATE = 'create',
@@ -171,10 +173,7 @@ export function clearCachedGoogleToken(): void {
   cachedAccessToken = null;
 }
 
-export const AI_ALLOWED_EMAILS = new Set([
-  'admin@example.invalid',
-  'assistant@example.invalid',
-]);
+export const AI_ALLOWED_EMAILS = new Set(__POMO_AI_EMAILS__);
 
 export function isAiAssistantAllowed(email: string | null | undefined): boolean {
   if (!email) return false;

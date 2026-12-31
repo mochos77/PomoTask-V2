@@ -77,7 +77,7 @@ export function InkLinks() {
     const chart = ref.current?.parentElement;
     if (!chart) return;
     function draw() {
-      if (!chart || !["editorial","submarino"].includes(document.documentElement.dataset.design || ""))
+      if (!chart || !["editorial","submarino","aurora"].includes(document.documentElement.dataset.design || ""))
         return;
       const bounds = chart.getBoundingClientRect();
       const rows = Array.from(
@@ -130,5 +130,44 @@ export function InkLinks() {
         <path key={i + d} d={d} pathLength="1" />
       ))}
     </svg>
+  );
+}
+
+const NOTEBOOK_QUOTES = [
+  'Un bloque tranquilo a la vez construye grandes obras.',
+  'La constancia silenciosa supera siempre a la prisa.',
+  'Elegí lo importante, soltá el ruido y empezá.',
+  'Cada página en blanco merece tu mejor atención.',
+  'Pequeños pasos firmes cambian el rumbo del día.',
+  'Ordenar tus ideas es darle espacio a tu calma.',
+  'Enfoque es decir que sí a lo que hoy sí cuenta.',
+  'Lo hecho con serenidad dura más que lo urgente.',
+  'Respirá hondo: veinte minutos bastan para avanzar.',
+  'Anotá, priorizá y dejá que el impulso haga el resto.',
+];
+
+function pickNotebookQuote(view: string): string {
+  const day = new Date().getDate();
+  let hash = day;
+  for (let i = 0; i < view.length; i++) {
+    hash = (hash * 31 + view.charCodeAt(i)) % 997;
+  }
+  return NOTEBOOK_QUOTES[hash % NOTEBOOK_QUOTES.length];
+}
+
+export function EditorialNotebookNote({ view }: { view: string }) {
+  const quote = pickNotebookQuote(view);
+  return (
+    <aside className="editorial-notebook-note" data-context={view} aria-hidden="true">
+      <p>{quote}</p>
+      <svg className="ink-flourish" viewBox="0 0 260 18" fill="none">
+        <path
+          pathLength="1"
+          d="M4 11 C48 4, 118 15, 192 8 C218 6, 238 9, 250 7"
+        />
+        <circle cx="255" cy="7" r="1.8" />
+      </svg>
+      <span>— PomoTask</span>
+    </aside>
   );
 }

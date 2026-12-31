@@ -19,8 +19,16 @@ export default defineConfig(({mode, command}) => {
       firebase.projectId.startsWith('demo-') || firebase.apiKey === demo.apiKey)) {
     throw new Error('Configuración Firebase real incompleta. Revisá DEPLOY.md');
   }
+  const adminEmail = (live && env.POMO_ADMIN_EMAIL?.trim()) || 'admin@example.invalid';
+  const aiEmails = live && env.POMO_AI_ALLOWED_EMAILS
+    ? env.POMO_AI_ALLOWED_EMAILS.split(',').map((e) => e.trim().toLowerCase()).filter(Boolean)
+    : ['admin@example.invalid', 'assistant@example.invalid'];
   return {
-    define: { __POMO_FIREBASE__: JSON.stringify(firebase) },
+    define: {
+      __POMO_FIREBASE__: JSON.stringify(firebase),
+      __POMO_ADMIN_EMAIL__: JSON.stringify(adminEmail),
+      __POMO_AI_EMAILS__: JSON.stringify(aiEmails),
+    },
     plugins: [
       {
         name: 'pomotask-target',

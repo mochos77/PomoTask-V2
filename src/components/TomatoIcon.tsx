@@ -11,26 +11,28 @@ export const TomatoIcon: React.FC<TomatoIconProps> = ({
   size = 18,
   className = '',
 }) => {
+  const renderedSize = Math.max(18, Math.round(size * 1.3));
+
   if (variant === 'outline') {
     return (
       <svg
-        width={size}
-        height={size}
+        width={renderedSize}
+        height={renderedSize}
         viewBox="0 0 24 24"
         fill="none"
-        className={className}
+        className={`tomato-icon shrink-0 ${className}`}
         aria-hidden="true"
       >
         <path
-          d="M12 6.5C8.1 6.5 5 9.4 5 13.3C5 17.5 8 20.5 12 20.5C16 20.5 19 17.5 19 13.3C19 9.4 15.9 6.5 12 6.5Z"
-          stroke="#B8BDB4"
-          strokeWidth="1.7"
-          strokeDasharray="2.5 2"
+          d="M12 5.4C6.8 5.4 2.8 8.9 2.8 13.7C2.8 18.7 6.8 21.8 12 21.8C17.2 21.8 21.2 18.7 21.2 13.7C21.2 8.9 17.2 5.4 12 5.4Z"
+          stroke="#A8B0A6"
+          strokeWidth="1.8"
+          strokeDasharray="2.8 2.2"
         />
         <path
-          d="M12 6.5C12 4.8 12.8 3.6 14 3M12 6.5C10.5 5.6 9.3 5.8 8.3 6.7M12 6.5C13.5 5.6 14.7 5.8 15.7 6.7"
-          stroke="#A6ADA2"
-          strokeWidth="1.5"
+          d="M12 5.4C12 3.5 13 2.3 14.5 1.8M12 5.4C10.1 4.3 8.7 4.5 7.4 5.6M12 5.4C13.9 4.3 15.3 4.5 16.6 5.6M12 5.4V7.2"
+          stroke="#98A296"
+          strokeWidth="1.7"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
@@ -38,28 +40,28 @@ export const TomatoIcon: React.FC<TomatoIconProps> = ({
     );
   }
 
-  const bodyFill = variant === 'sage' ? '#6F8F77' : '#D95338';
-  const bodyHighlight = variant === 'sage' ? '#88A68F' : '#EB6B4F';
-  const leafStroke = variant === 'sage' ? '#3B5742' : '#4C7A52';
+  const bodyFill = variant === 'sage' ? '#6F8F77' : '#E05136';
+  const bodyHighlight = variant === 'sage' ? '#92B89B' : '#FF866B';
+  const leafStroke = variant === 'sage' ? '#35543D' : '#3E7A49';
 
   return (
     <svg
-      width={size}
-      height={size}
+      width={renderedSize}
+      height={renderedSize}
       viewBox="0 0 24 24"
       fill="none"
-      className={className}
+      className={`tomato-icon shrink-0 ${className}`}
       aria-hidden="true"
     >
       <path
-        d="M12 6.8C7.8 6.8 4.5 9.7 4.5 13.7C4.5 17.9 7.6 20.8 12 20.8C16.4 20.8 19.5 17.9 19.5 13.7C19.5 9.7 16.2 6.8 12 6.8Z"
+        d="M12 5.5C6.8 5.5 2.6 9 2.6 13.8C2.6 18.9 6.6 21.9 12 21.9C17.4 21.9 21.4 18.9 21.4 13.8C21.4 9 17.2 5.5 12 5.5Z"
         fill={bodyFill}
       />
-      <ellipse cx="9.2" cy="11.5" rx="2" ry="1.2" transform="rotate(-24 9.2 11.5)" fill={bodyHighlight} opacity="0.55" />
+      <ellipse cx="8.6" cy="11.2" rx="2.5" ry="1.45" transform="rotate(-24 8.6 11.2)" fill={bodyHighlight} opacity="0.65" />
       <path
-        d="M12 6.8C12 4.9 12.9 3.6 14.2 3M12 6.8C10.4 5.7 9 5.9 8 7M12 6.8C13.6 5.7 15 5.9 16 7M12 6.8V8.4"
+        d="M12 5.5C12 3.5 13.1 2.3 14.6 1.8M12 5.5C10.1 4.3 8.6 4.6 7.3 5.8M12 5.5C13.9 4.3 15.4 4.6 16.7 5.8M12 5.5V7.6"
         stroke={leafStroke}
-        strokeWidth="1.7"
+        strokeWidth="1.9"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
